@@ -44,11 +44,11 @@
 
 \begin{abstract}
 We determine the exact optimal constants in the noncommutative (matrix) Khintchine inequality across continuous intervals of exponents $p > 2$ and dual exponents $q < 2$, addressing a gap open since Lust-Piquard (1986), Lust-Piquard and Pisier (1991), Buchholz (2001, 2005), and Haagerup and Musat (2007), where exact constants were previously known only at even integers $p = 2m$ and (for complex Gaussians and lacunary complex exponentials) at $q = 1$.
-For independent real Gaussian or Rademacher coefficients, we prove that the optimal Hermitian constant is $C_{p,\xi}^{\mathrm{Herm}} = 2^{1/p}$ and the optimal rectangular sum-norm constant is $K_{p,\xi}^{\mathrm{NC}} = 1$ for all $p \in (2, 3]$, with exact dual constant $L_{q,\xi}^{\mathrm{NC}} = 1$ for all $q \in [3/2, 2)$.
+For independent real Gaussian or Rademacher coefficients, we prove that the optimal Hermitian constant is $C_{p,\xi}^{\mathrm{Herm}} = 2^{1/p}$ and the optimal rectangular sum-norm constant is $K_{p,\xi}^{\mathrm{NC}} = 1$ for all $p \in (2, 3]$, with exact dual constant $L_{q,\xi}^{\mathrm{NC}} = 1$ for all $q \in [3/2, 2)$ (while the intermediate regime $(3, p_*^{\R}]$ remains open).
 For independent circularly symmetric complex Gaussian or Steinhaus coefficients, using a complex-pair singular-value Laplacian identity combined with the two-dimensional Divergence Theorem on the unit disk, we prove that $K_{p,\xi}^{\mathrm{NC}} = 1$ and $C_{p,\xi}^{\mathrm{Herm}} = M_{p,\xi}^{\mathrm{NC}} = 2^{1/p}$ hold on the entire interval $p \in (2, 4]$, with exact dual constant $L_{q,\xi}^{\mathrm{NC}} = 1$ for all $q \in [4/3, 2)$, and that $p = 4$ is the exact sharp phase-transition boundary beyond which $K_{p,\xi}^{\mathrm{NC}} > 1$.
-These results exhibit a jump discontinuity of the dimension-free constants at $p = 2$ (from $C_2^{\mathrm{Herm}} = 1$ to $\lim_{p \to 2^+} C_p^{\mathrm{Herm}} = \sqrt{2}$), prove that the scalar-Gaussian constant $(\E|g|^p)^{1/p}$ fails throughout $(2, p_*^{\R})$ with $p_*^{\R} = 3.384155\dots$ (with minimal arrowhead counterexamples at $p = 3$ in dimension $d = 8$ for real Gaussians and $d = 17$ for Rademachers), and establish an exact $2 \times 2$ curvature sign reversal $\kappa(p) = p(3-p)/(2(p-1))$ at $p = 3$.
+These results exhibit a jump discontinuity of the dimension-free constants at $p = 2$ (from $C_2^{\mathrm{Herm}} = 1$ to $\lim_{p \to 2^+} C_p^{\mathrm{Herm}} = \sqrt{2}$), prove that the scalar-Gaussian constant $(\E|g|^p)^{1/p}$ fails throughout $(2, p_*^{\R})$ with $p_*^{\R} = 3.384155\dots$ (with counterexamples at $p = 3$ that are minimal within the arrowhead family at $d = 8$ for real Gaussians and $d = 17$ for Rademachers), and establish an exact $2 \times 2$ curvature sign reversal $\kappa(p) = p(3-p)/(2(p-1))$ at $p = 3$.
 Finally, on $p \in [3, 4]$ we prove the endpoint-sharp interpolating bound $\E\Tr|\sum \xi_i A_i|^p \le (p-1)\Tr(V^{p/2})$ for real Gaussians and Rademachers, matching $2$ at $p = 3$ and Buchholz's $3$ at $p = 4$ while strictly improving the Mackey-Jordan-Chen-Farrell-Tropp bound $(p-1)^{p/2}$ across all of $(3, 4]$.
-All main results rest on self-contained analytic proofs; the auxiliary finite-dimensional algebraic certificates, certified FLINT/Arb enclosures, and integer divided-difference and arrowhead identities are independently checked in a companion MIT repository with Python and \texttt{Init}-only Lean~4.36.0 scripts.
+All main theorems rest on the self-contained analytic proofs in Sections~2 through~6; auxiliary numerical enclosures and discrete integer identities are checked in a companion MIT repository.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -66,10 +66,10 @@ Despite nearly four decades of development, the \emph{exact} optimal constants i
 \]
 which is sharp already for $1 \times 1$ scalars (and via the Central Limit Theorem for Rademachers).
 \item At $q = 1$, Haagerup and Musat~\cite{HaagerupMusat2007} solved a longstanding problem of Pisier by proving the exact optimal dual noncommutative Khintchine constant $\sqrt{2}$ (equivalently lower bound $1/\sqrt{2}$) for complex Gaussians and for lacunary complex exponential sequences $\{e^{i 2^n t}\}$ (as well as circular and free Haar unitary systems), while obtaining non-sharp bounds for real Gaussians and Rademachers at $q = 1$.
-\item For general $p \ge 2$, explicit matrix concentration bounds such as those of Mackey, Jordan, Chen, Farrell, and Tropp~\cite{MackeyEtAl2014} and Tropp~\cite{Tropp2015} yield $\E\Tr|\sum \xi_i A_i|^p \le (p - 1)^{p/2}\Tr(V^{p/2})$ via exchangeable pairs and H\"older iteration, leaving open the exact optimal constants at every non-even exponent $p > 2$ and every dual exponent $q \in (1, 2)$.
+\item For general exponents $p = 2$ and $p \ge 3$, explicit matrix concentration bounds such as Mackey, Jordan, Chen, Farrell, and Tropp~\cite[Theorem~7.1]{MackeyEtAl2014} (see also Tropp~\cite{Tropp2015}) yield $\E\Tr|\sum \xi_i A_i|^p \le (p - 1)^{p/2}\Tr(V^{p/2})$ via exchangeable pairs and H\"older iteration, leaving open the exact optimal constants at every non-even exponent $p > 2$ and every dual exponent $q \in (1, 2)$.
 \end{enumerate}
 
-The purpose of this paper is to determine the exact optimal noncommutative Khintchine constants across continuous intervals of exponents $p > 2$ and dual exponents $q < 2$, for all four classical independent scalar ensembles: real Gaussians, Rademachers, complex Gaussians, and Steinhaus variables.
+The purpose of this paper is to determine the exact optimal noncommutative Khintchine constants across continuous intervals of exponents: on $p \in (2, 3]$ and dual $q \in [3/2, 2)$ (as well as $p = 4$) for real Gaussians and Rademachers, and on the full interval $p \in (2, 4]$ and dual $q \in [4/3, 2)$ for complex Gaussians and Steinhaus variables.
 
 \subsection{Definitions and Notation}
 
@@ -111,8 +111,14 @@ For $q \in (1, 2]$, define the optimal dual constant $L_{q,\xi}^{\mathrm{NC}}$ b
 \]
 \end{definition}
 
-Restricting $C_{p,\xi}^{\mathrm{Herm}}$ to real symmetric matrices $A_i \in \mathcal{S}_d(\R)$ produces the exact same optimal constant for all four ensembles, since our upper bounds hold on all of $\Herm_d$ (and $M_{d_1 \times d_2}(\C)$) while all sharpness sequences are real symmetric.
+In all exponent regimes where our theorems determine $C_{p,\xi}^{\mathrm{Herm}}$ (and for all upper bounds proved below), restricting to real symmetric matrices $A_i \in \mathcal{S}_d(\R)$ produces the exact same constant, since our upper bounds hold on all of $\Herm_d$ (and $M_{d_1 \times d_2}(\C)$) while all sharpness sequences are real symmetric.
 For complex ensembles $\xi \in \{\mathrm{CGauss}, \mathrm{Steinhaus}\}$, $\sum_i \xi_i A_i$ is generally non-Hermitian even when $A_i \in \Herm_d$, and $|\sum_i \xi_i A_i|$ denotes the matrix modulus $((\sum_i \xi_i A_i)^*(\sum_i \xi_i A_i))^{1/2}$.
+
+\begin{remark}[Normalizations]
+The constants $K_{p,\xi}^{\mathrm{NC}}$ and $L_{q,\xi}^{\mathrm{NC}}$ use the $\ell_p$-sum and $\ell_q$-sum of row and column $S_p$/$S_q$ powers, which form exact Banach duals for $1/p + 1/q = 1$.
+In the operator-space literature, $p \ge 2$ is also frequently formulated with the max-norm $M_{p,\xi}^{\mathrm{NC}}$, which transfers directly from our results via $M_{p,\xi}^{\mathrm{NC}} = 2^{1/p} K_{p,\xi}^{\mathrm{NC}}$ on the exact intervals $(2, 3]$ and $(2, 4]$.
+For $q \in (1, 2)$, the $\ell_q$-sum dual norm differs by a factor at most $2^{1 - 1/q}$ from the $\ell_1$-sum of row and column norms, and the two normalizations coincide identically at $q = 1$.
+\end{remark}
 
 \subsection{Statements of Main Theorems}
 
@@ -227,13 +233,15 @@ This bound is exact at both endpoints ($2$ at $p = 3$ and Buchholz's $3$ at $p =
 
 In the classical commutative setting ($d = 1$), Haagerup~\cite{Haagerup1981} proved that the optimal Rademacher upper constant equals the scalar Gaussian moment $(\E|g|^p)^{1/p}$ for all $p \ge 2$ (and is continuous at $p = 2$).
 In the noncommutative setting, Buchholz~\cite{Buchholz2001,Buchholz2005} used Wick pairings and noncrossing combinatorics to prove that at every even integer $p = 2m$, the optimal max-norm constant for real Gaussians and Rademachers still equals $((2m - 1)!!)^{1/(2m)}$.
-Buchholz did not claim this constant for non-even $p$, and Theorem~\ref{thm:discontinuity} shows that the noncommutative behavior diverges sharply from the commutative case on $(2, p_*^{\R})$: noncommutativity forces the dimension-free constant up to $2^{1/p}$ (equivalently $K_p^{\mathrm{NC}} = 1$), strictly exceeding $(\E|g|^p)^{1/p}$.
+Buchholz did not claim this constant for non-even $p$.
+Meanwhile, the rank-$2$ arrowhead family $e_1 e_{j+1}^* + e_{j+1} e_1^*$ (and its $1 \times k$ row counterpart) is a standard test construction in operator space theory showing that both row and column variance terms are necessary in Lust-Piquard and Pisier~\cite{LustPiquardPisier1991} and Pisier~\cite{Pisier1998}.
+Our contribution is pairing this classical lower bound with matching upper bounds across $(2, 3]$ (real) and $(2, 4]$ (complex) to determine the exact dimension-free optimal constants on continuous intervals, establish the exact $d = 2$ local obstruction $\kappa(p) = p(3-p)/(2(p-1))$, and identify the sharp $p = 4$ phase transition for circular ensembles.
 
-In the matrix concentration literature~\cite{ChenGittensTropp2012,MackeyEtAl2014,Tropp2015}, exchangeable pairs and Stein's method combined with a mean-value trace inequality and H\"older's inequality yield $\E\Tr|\sum \xi_i A_i|^p \le (p - 1)^{p/2}\Tr(V^{p/2})$ for all $p \ge 2$; sharper asymptotic-order noncommutative Khintchine and Rosenthal inequalities for general $p$ have also been established via martingale and interpolation methods~\cite{JungeZeng2013,RicardXu2016}.
+In the matrix concentration literature~\cite{ChenGittensTropp2012,MackeyEtAl2014,Tropp2015}, exchangeable pairs and Stein's method combined with a mean-value trace inequality and H\"older's inequality yield $\E\Tr|\sum \xi_i A_i|^p \le (p - 1)^{p/2}\Tr(V^{p/2})$ for $p = 2$ and $p \ge 3$; sharp-order noncommutative Rosenthal and Khintchine inequalities for general $p$ have been established by Junge and Zeng~\cite{JungeZeng2013}, alongside noncommutative martingale convexity methods of Ricard and Xu~\cite{RicardXu2016}.
 The decisive mechanism of the present paper is that on $p \in (2, 4]$, the exponent $s = (p - 2)/2$ lies in $(0, 1]$, allowing us to bypass H\"older iteration altogether and apply L\"owner-Heinz operator Jensen directly to $\E[(X^2)^s] \preceq V^s$.
 Combined with the optimal two-sided scalar divided-difference constants (Lemma~\ref{lem:scalar-dd}) and, for circularly symmetric complex ensembles, the complex-pair SVD Laplacian identity (Lemma~\ref{lem:svd-lap}) paired with the two-dimensional Divergence Theorem on $\D$ for Steinhaus variables, this single mechanism yields the exact optimal constants on $(2, 3]$ (real) and $(2, 4]$ (complex), together with the matching phase transition at $p = 4$.
 
-Table~\ref{tab:summary} summarizes the optimal constants across all four ensembles and exponent regimes.
+Table~\ref{tab:summary} summarizes the optimal constants across all four ensembles and exponent regimes $p \ge 2$ and $q \in (1, 2)$ (for $q = 1$, see Haagerup and Musat~\cite{HaagerupMusat2007} for complex Gaussians and lacunary complex exponentials).
 
 \begin{table}[ht]
 \centering
@@ -250,7 +258,7 @@ $p = 4$ ($C_4^{\mathrm{Herm}}$) & $3^{1/4}$~\cite{Buchholz2001,Buchholz2005} (Th
 $p > 4$ ($K_p^{\mathrm{NC}}$) & $> 1$ (all $p > p_*^{\R}$) & $> 1$ (all $p > p_*^{\R}$) & $> 1$ (Thm~\ref{thm:complex-24}) & $> 1$ (Thm~\ref{thm:complex-24}) \\
 Dual $q \in [3/2, 2)$ ($L_q^{\mathrm{NC}}$) & $1$ (Thm~\ref{thm:dual}) & $1$ (Thm~\ref{thm:dual}) & $1$ (Thm~\ref{thm:dual}) & $1$ (Thm~\ref{thm:dual}) \\
 Dual $q \in [4/3, 3/2)$ ($L_q^{\mathrm{NC}}$) & $\le (2(q-1))^{-1+1/q}$ & $\le (2(q-1))^{-1+1/q}$ & $1$ (Thm~\ref{thm:dual}) & $1$ (Thm~\ref{thm:dual}) \\
-Dual $q = 1$ ($L_1^{\mathrm{NC}}$) & open & open & $\sqrt{2}$~\cite{HaagerupMusat2007} & open \\
+Dual $q \in (1, q_*)$ ($L_q^{\mathrm{NC}}$) & $> 1$ ($q < q_*^{\R}$) & $> 1$ ($q < q_*^{\R}$) & $> 1$ ($q < q_*^{\C}$) & $> 1$ ($q < q_*^{\C}$) \\
 \bottomrule
 \end{tabular}
 \caption{Exact optimal constants and sharp phase transitions across all four ensembles.}
@@ -389,8 +397,9 @@ Hence for every $Z \in \Herm_d^+$ (including singular $Z$),
 Z^s = \frac{\sin(\pi s)}{\pi} \int_0^\infty \lambda^{s-1}\big(I - \lambda(\lambda I + Z)^{-1}\big)\,d\lambda.
 \]
 For every fixed $\lambda > 0$, $Y := \lambda I + Z \in \Herm_d^{++}$ satisfies $I - \lambda Y^{-1} = Z(\lambda I + Z)^{-1} \succeq 0$.
-Since $Y \mapsto Y^{-1}$ is operator antitone on $\Herm_d^{++}$ and $\left(\begin{smallmatrix} Y & I \\ I & Y^{-1} \end{smallmatrix}\right) \succeq 0$, taking expectations yields $\left(\begin{smallmatrix} \E[Y] & I \\ I & \E[Y^{-1}] \end{smallmatrix}\right) \succeq 0$, so Schur complement gives $\E[Y^{-1}] \succeq (\E[Y])^{-1}$ and therefore $\E[I - \lambda(\lambda I + Z)^{-1}] \preceq I - \lambda(\lambda I + \E[Z])^{-1}$.
-For every vector $v \in \C^d$, the scalar integrand $\lambda^{s-1} v^*(I - \lambda(\lambda I + Z)^{-1})v$ is nonnegative, so Tonelli's theorem justifies interchanging $\E$ and $\int_0^\infty d\lambda$, giving $v^*\E[Z^s]v \le v^*(\E[Z])^s v$ and operator monotonicity.
+Since $Y \mapsto Y^{-1}$ is operator antitone on $\Herm_d^{++}$, whenever $0 \preceq Z_1 \preceq Z_2$ we have $(\lambda I + Z_1)^{-1} \succeq (\lambda I + Z_2)^{-1}$, so $I - \lambda(\lambda I + Z_1)^{-1} \preceq I - \lambda(\lambda I + Z_2)^{-1}$; integrating against the positive measure $\frac{\sin(\pi s)}{\pi}\lambda^{s-1}\,d\lambda$ gives $Z_1^s \preceq Z_2^s$ (operator monotonicity).
+Moreover, since $\left(\begin{smallmatrix} Y & I \\ I & Y^{-1} \end{smallmatrix}\right) \succeq 0$, taking expectations yields $\left(\begin{smallmatrix} \E[Y] & I \\ I & \E[Y^{-1}] \end{smallmatrix}\right) \succeq 0$, so Schur complement gives $\E[Y^{-1}] \succeq (\E[Y])^{-1}$ and therefore $\E[I - \lambda(\lambda I + Z)^{-1}] \preceq I - \lambda(\lambda I + \E[Z])^{-1}$.
+For every vector $v \in \C^d$, the scalar integrand $\lambda^{s-1} v^*(I - \lambda(\lambda I + Z)^{-1})v$ is nonnegative, so Tonelli's theorem justifies interchanging $\E$ and $\int_0^\infty d\lambda$, giving $v^*\E[Z^s]v \le v^*(\E[Z])^s v$.
 \end{proof}
 
 \begin{lemma}[Scalar Divided-Difference Inequalities]\label{lem:scalar-dd}
@@ -415,7 +424,8 @@ f'^{[1]}(x, y) \le \frac{p(p - 1)}{2}\big(|x|^{p-2} + |y|^{p-2}\big).
 
 \begin{proof}
 (1) At $x = y$, $f'^{[1]}(x, x) = p(p-1)|x|^{p-2} \le 2p|x|^{p-2}$ since $p \le 3$.
-For $x \ne y$, by symmetry and homogeneity we may assume $x = 1$ and $|y| = t \in [0, 1)$.
+At $y = -x \ne 0$, $f'^{[1]}(x, -x) = p|x|^{p-2} \le 2p|x|^{p-2}$.
+For $|x| \ne |y|$, by symmetry and homogeneity we may assume $x = 1$ and $|y| = t \in [0, 1)$.
 If $y = t \ge 0$, then
 \[
 \frac{1 - t^{p-1}}{1 - t} \le 1 + t^{p-2}
@@ -718,7 +728,7 @@ By the Intermediate Value Theorem (certified in Section~\ref{sec:verify}), uniqu
 \section{Jump Discontinuity, Failure of the Scalar-Gaussian Constant, and \texorpdfstring{$2 \times 2$}{2x2} Curvature}
 
 \begin{proof}[Proof of Theorem~\ref{thm:discontinuity}]
-\emph{Part (1).} For any fixed finite dimensions $(d, n)$ and nonzero tuple $(A_1, \dots, A_n)$, both $\E\Tr|\sum \xi_i A_i|^p$ and $\Tr(V^{p/2})$ are continuous functions of $p \ge 2$ (by dominated convergence for Gaussians and finiteness for Rademacher/Steinhaus).
+\emph{Part (1).} For any fixed finite dimensions $(d, n)$ and nonzero tuple $(A_1, \dots, A_n)$, both $\E\Tr|\sum \xi_i A_i|^p$ and $\Tr(V^{p/2})$ are continuous functions of $p \ge 2$ (by dominated convergence for Gaussians and bounded convergence for Rademachers and Steinhaus variables, whose matrix sums are uniformly bounded).
 At $p = 2$, orthogonality $\E[\bar{\xi}_i \xi_j] = \delta_{ij}$ implies $\E\,\Tr|\sum \xi_i A_i|^2 = \Tr(V)$ and $\E\,\Tr|\sum \xi_i X_i|^2 = \Tr(R) = \frac{1}{2}(\Tr(R) + \Tr(C))$ identically, so $C_{2,\xi}^{\mathrm{Herm}} = 1$ and $K_{2,\xi}^{\mathrm{NC}} = 2^{-1/2}$.
 For the dual at $q = 2$, every decomposition $W_i = Y_i + Z_i$ satisfies $\|Y\|_{\mathcal{R}_2}^2 + \|Z\|_{\mathcal{C}_2}^2 = \sum_i (\|Y_i\|_{S_2}^2 + \|Z_i\|_{S_2}^2) \ge \frac{1}{2}\sum_i \|W_i\|_{S_2}^2 = \frac{1}{2}\E\,\Tr|\sum \xi_i W_i|^2$ with equality at $Y_i = Z_i = W_i/2$, so $L_{2,\xi}^{\mathrm{NC}} = 2^{-1/2}$.
 The right and left limits follow directly from Theorems~\ref{thm:real-23}, \ref{thm:complex-24}, and \ref{thm:dual}, with the jump arising from the non-uniform convergence of $k^{1 - p/2} \to 0$ as $p \to 2^+$ in the dimension-free supremum.
@@ -746,7 +756,7 @@ Dividing $2\,\E[(\chi_7^2/7)^{3/2}] / (1 + 7^{-1/2})$ by $\E|g|^3 = 2\sqrt{2/\pi
 \;\iff\;
 93^2 = 8649 > 8575 = 7 \cdot 35^2,
 \]
-with exact integer margin $74$. At $k = 6$ ($d = 7$), the ratio is $0.996123\dots < 1$, so $d = 8$ is minimal within the arrowhead family.
+with exact integer margin $74$. To establish minimality within the arrowhead family, we check all $1 \le k \le 6$: at $k = 1$ ($d = 2$), $A_1 = \sigma_x$ and $V = I_2$, so the ratio equals $1$ identically (not strictly exceeding $1$); for $k = 2, 3, 4, 5, 6$, the ratios are certified in Section~\ref{sec:verify} (Certificate \texttt{C1}) to satisfy $\approx 0.9760$, $0.9763$, $0.9822$, $0.9891$, and $0.9961$, all strictly less than $1$. Thus $d = 8$ is minimal within the arrowhead family.
 \item \textbf{Rademacher, $k = 16$ ($d = 17$):} $\Tr(V^{3/2}) = 1 + 16^{-1/2} = 5/4$, so
 \[
 \frac{\E\,\Tr|S|^3}{\Tr(V^{3/2})} = \frac{2}{5/4} = \frac{8}{5} > \sqrt{\frac{8}{\pi}}
@@ -755,7 +765,7 @@ with exact integer margin $74$. At $k = 6$ ($d = 7$), the ratio is $0.996123\dot
 \;\iff\;
 \pi > \frac{25}{8} = 3.125.
 \]
-At $k = 15$ ($d = 16$), $2/(1 + 15^{-1/2}) = 1.58957\dots < \sqrt{8/\pi} = 1.59576\dots$, so $d = 17$ is minimal within the arrowhead family.
+Since $k \mapsto 2/(1 + k^{-1/2})$ is strictly increasing for $k \ge 1$ and at $k = 15$ ($d = 16$) we have $2/(1 + 15^{-1/2}) = 1.58957\dots < \sqrt{8/\pi} = 1.59576\dots$, all $1 \le k \le 15$ stay strictly below $\E|g|^3$, so $d = 17$ is minimal within the arrowhead family.
 \end{itemize}
 
 \emph{Part (3): Exact $2 \times 2$ curvature.}
@@ -796,7 +806,13 @@ We verify uniform boundedness on $(0, \pi/2) \times (0, 1]$:
 \item If $\cos\theta < 2\varepsilon$, then $h_+ \le \frac{\sqrt{8}\varepsilon + 2\varepsilon}{2} < 3\varepsilon$ and $\delta \le \varepsilon$, so $h_+^{p-1}\delta/\varepsilon^2 \le 3^{p-1}\varepsilon^{p-2} \le 3^{p-1}$ (using $p > 2$ and $\varepsilon \le 1$).
 \end{itemize}
 Hence the difference quotient is uniformly bounded by $p \cdot 3^{p-1}$ on $(0, \pi/2)$.
-For each fixed $\theta \in (0, \pi/2)$, $\delta(\theta, \varepsilon)/\varepsilon^2 \to \sin^2\theta / \cos\theta$ as $\varepsilon \to 0^+$, so by the Bounded Convergence Theorem,
+For each fixed $\theta \in (0, \pi/2)$, $\cos\theta > 0$ and $\delta(\theta, \varepsilon)/\varepsilon^2 \to \sin^2\theta / \cos\theta$ as $\varepsilon \to 0^+$, so differentiating $u \mapsto u^p$ at $u = \cos\theta$ (chain rule) yields the pointwise limit
+\[
+\lim_{\varepsilon \to 0^+} \frac{h_+(\theta, \varepsilon)^p - \cos^p\theta}{\varepsilon^2}
+= p(\cos\theta)^{p-1} \frac{\sin^2\theta}{\cos\theta}
+= p(\cos\theta)^{p-2}\sin^2\theta.
+\]
+By the Bounded Convergence Theorem,
 \[
 \lim_{\varepsilon \to 0^+} \frac{1}{\varepsilon^2} \int_0^{\pi/2} \big(h_+(\theta, \varepsilon)^p - \cos^p\theta\big)\,d\theta
 = p \int_0^{\pi/2} (\cos\theta)^{p-2} \sin^2\theta\,d\theta
@@ -813,7 +829,8 @@ Taking the quotient gives
 = \frac{p}{p - 1} - \frac{p}{2}
 = \frac{p(3 - p)}{2(p - 1)}.
 \]
-Finally, for $0 < \varepsilon < 1/2$, $\cos^2\theta + 4\varepsilon^2\sin^2\theta = 4\varepsilon^2 + (1 - 4\varepsilon^2)\cos^2\theta$ is strictly decreasing on $[0, \pi/2]$; hence $h_+(\cdot, \varepsilon)$ is strictly decreasing and $h_-(\cdot, \varepsilon)$ is strictly increasing on $[0, \pi/2]$.
+Finally, for $0 < \varepsilon < 1/2$, on $[0, \pi/2]$ both $\cos\theta$ and $\sqrt{\cos^2\theta + 4\varepsilon^2\sin^2\theta} = \sqrt{4\varepsilon^2 + (1 - 4\varepsilon^2)\cos^2\theta}$ are strictly decreasing and nonnegative (with positive sum); hence $h_+(\theta, \varepsilon)$ is strictly decreasing on $[0, \pi/2]$.
+Simultaneously, in the rationalized form $h_-(\theta, \varepsilon) = \frac{2\varepsilon^2\sin^2\theta}{\sqrt{4\varepsilon^2 + (1 - 4\varepsilon^2)\cos^2\theta} + \cos\theta}$, the numerator $2\varepsilon^2\sin^2\theta$ is strictly increasing and nonnegative while the denominator is strictly decreasing and strictly positive on $[0, \pi/2]$; hence $h_-(\cdot, \varepsilon)$ is strictly increasing on $[0, \pi/2]$.
 Evaluating the resulting exact monotone Riemann sums for \eqref{eq:2x2-ratio} at $p = 5/2$, $\varepsilon = 1/10$ in certified FLINT/Arb arithmetic (Section~\ref{sec:verify}, Certificate \texttt{C5}) proves $1.0010639 < R_{2 \times 2}(5/2, 1/10) < 1.0012791$.
 \end{proof}
 
@@ -883,14 +900,14 @@ Table~\ref{tab:certs} lists every certificate \texttt{C1} through \texttt{C10} t
 \toprule
 ID & Exact Mathematical Claim Implemented & Verified Margin / Enclosure \\
 \midrule
-\texttt{C1} & $d = 8$ ($k = 7$) Gaussian arrowhead at $p = 3$: $93^2 > 7 \cdot 35^2$; minimality at $d = 7$ ($k = 6$) & Exact integer margin $74$; $\mathrm{rel}_{k=6} \in [0.996123, 0.996124]$ \\
+\texttt{C1} & $d = 8$ ($k = 7$) Gaussian arrowhead at $p = 3$: $93^2 > 7 \cdot 35^2$; full minimality across all $k = 1, \dots, 6$ & Exact integer margin $74$; $k = 1$ equals $1$; $k = 2, \dots, 6$ strictly $< 1$ \\
 \texttt{C2} & $d = 17$ ($k = 16$) Rademacher arrowhead at $p = 3$: $\mathrm{ratio} = 8/5$, $\pi > 25/8$; minimality at $d = 16$ & $\pi - 25/8 > 0.01659$; $r_{15} - \E|g|^3 < -0.00619$ \\
 \texttt{C3} & Exhaustive exact-\texttt{Fraction} arrowhead check ($k = 1, \dots, 8$, all $2^k$ sign vectors): $V = \diag(k, 1, \dots, 1)$, $S^3 = k S$ & $510 / 510$ exact matrix checks passed \\
 \texttt{C4} & Certified IVT sign changes for $p_*^{\R}, q_*^{\R}, q_*^{\C}$ (width $10^{-15}$) and $\log 2 + \psi(3/2) > 0$ & $p_*^{\R} \in [3.384155107148702, \text{+}10^{-15}]$, $q_*^{\R} \in [1.280426381921423, \text{+}10^{-15}]$, $q_*^{\C} \in [1.165395687940325, \text{+}10^{-15}]$ \\
 \texttt{C5} & Finite-$\varepsilon$ $2 \times 2$ Gaussian counterexample at $p = 5/2, \varepsilon = 1/10$ via monotone Riemann sum ($N = 10000$) on $[0, \pi/2]$ & $R_{2\times 2} \in [1.0010639, 1.0012791] > 1.001$ (zero quadrature assumptions) \\
 \texttt{C6} & Exact-\texttt{Fraction} sign check of $\kappa(p) = p(3-p)/(2(p-1))$ on $p \in [21/10, 5]$ & $30 / 30$ rational points verified \\
 \texttt{C7} & Finite-grid \texttt{arb} spot checks of Lemma~\ref{lem:scalar-dd}(1, 2, 3) across all sign configurations & $441$ real + $144$ complex pairs passed \\
-\texttt{C8} & Strict dominance $p - 1 < (p - 1)^{p/2}$ over Mackey-Jordan-Chen-Farrell-Tropp on $(2, 4]$ & $20 / 20$ grid points + exact $p = 3, 4$ \\
+\texttt{C8} & Strict dominance $p - 1 < (p - 1)^{p/2}$ over Mackey-Jordan-Chen-Farrell-Tropp on $[3, 4]$ & $11 / 11$ grid points + exact $p = 3, 4$ \\
 \texttt{C9} & Exact-\texttt{Fraction} $p = 4$ complex Gaussian and Steinhaus fourth-moment trace identities on $2 \times 3$ matrices & $\mathrm{CGauss} = 2544$, $\mathrm{Steinhaus} = 1927$, deficit $= 617 > 0$ \\
 \texttt{C10} & Exact polynomial Laplacian at $p = 4$ matching Lemma~\ref{lem:svd-lap} on $2 \times 3$ matrices & $\Delta\psi_4 = 1576$ exact match \\
 \bottomrule
@@ -899,7 +916,7 @@ ID & Exact Mathematical Claim Implemented & Verified Margin / Enclosure \\
 \label{tab:certs}
 \end{table}
 
-For Certificate \texttt{C5}, monotonicity of $h_+(\cdot, 1/10)^{5/2}$ (strictly decreasing) and $h_-(\cdot, 1/10)^{5/2}$ (strictly increasing) on $[0, \pi/2]$ is verified at every mesh point $\theta_m = \frac{m\pi}{2N}$ ($N = 10000$), yielding the rigorous Riemann enclosure
+For Certificate \texttt{C5}, by the analytic monotonicity of $h_+(\cdot, 1/10)^{5/2}$ (strictly decreasing) and $h_-(\cdot, 1/10)^{5/2}$ (strictly increasing) on $[0, \pi/2]$ proved in Theorem~\ref{thm:discontinuity}(3), partitioning $[0, \pi/2]$ at $\theta_m = \frac{m\pi}{2N}$ ($N = 10000$) yields the rigorous Riemann enclosure
 \begin{align*}
 \frac{\pi}{2N}\left(\sum_{m=1}^{N} h_+(\theta_m)^{5/2} + \sum_{m=0}^{N-1} h_-(\theta_m)^{5/2}\right)
 &\le \int_0^{\pi/2} \big(h_+(\theta)^{5/2} + h_-(\theta)^{5/2}\big)\,d\theta \\

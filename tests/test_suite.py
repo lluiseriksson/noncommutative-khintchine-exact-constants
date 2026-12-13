@@ -82,7 +82,7 @@ def test_C6_C7_C8_C9_C10_all_pass() -> None:
     assert vzf.check_C6_2x2_curvature()["grid_points"] == 30
     c7 = vzf.check_C7_divided_differences()
     assert c7["real_checks"] == 441 and c7["complex_checks"] == 144
-    assert vzf.check_C8_mjcf_tropp_dominance()["grid_points"] == 20
+    assert vzf.check_C8_mjcf_tropp_dominance()["grid_points"] == 11
     c9 = vzf.check_C9_C10_p4_exact_identities()
     assert c9["cgauss_fourth"] == "2544"
     assert c9["steinhaus_fourth"] == "1927"

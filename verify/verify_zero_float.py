@@ -161,7 +161,7 @@ def mat_trace_q(A: list[list[Fraction]]) -> Fraction:
 def check_C1_gaussian_arrowhead_d8() -> dict[str, str]:
     """
     C1: Exact integer certificate for Gaussian arrowhead at p=3, k=7 (d=8),
-    and certified arb minimality check at k=6 (d=7).
+    and full certified arb minimality check across ALL k=1..6 (d=2..7).
     """
     # At p=3, k=7: ratio / E|g|^3 = 128 / (35 * (sqrt(7) + 1)) > 1
     # iff 128 - 35 > 35*sqrt(7) iff 93^2 > 7 * 35^2.
@@ -171,28 +171,31 @@ def check_C1_gaussian_arrowhead_d8() -> dict[str, str]:
     assert lhs_int == 8649 and rhs_int == 8575 and margin_int == 74
     assert lhs_int > rhs_int
 
-    # Certified arb check for k=6 (d=7) and k=7 (d=8)
+    # Certified arb check for ALL k = 1..7 (d = 2..8):
+    # At k = 1: A_1 = sigma_x, V = I_2, Tr|g_1 A_1|^3 / (E|g|^3 Tr(V^{3/2})) = 1 exactly.
+    # For k = 2, 3, 4, 5, 6: ratio / E|g|^3 < 1 strictly.
     eg3 = arb_E_abs_g_p(flint.arb(3))
-    k6 = flint.arb(6)
-    mom6 = (flint.arb(2) / k6) ** arb_frac(3, 2) * arb_frac(9, 2).gamma() / flint.arb(3).gamma()
-    ratio6 = flint.arb(2) * mom6 / (flint.arb(1) + k6 ** arb_frac(-1, 2))
-    rel6 = ratio6 / eg3
-    assert rel6 < flint.arb(1), f"Expected k=6 relative ratio < 1, got {rel6}"
-    assert rel6 > arb_frac(996, 1000) and rel6 < arb_frac(9965, 10000)
+    rels: dict[int, flint.arb] = {}
+    for k_int in range(1, 8):
+        ka = flint.arb(k_int)
+        mom = (flint.arb(2) / ka) ** arb_frac(3, 2) * arb_frac(k_int + 3, 2).gamma() / arb_frac(k_int, 2).gamma()
+        ratio = flint.arb(2) * mom / (flint.arb(1) + ka ** arb_frac(-1, 2))
+        rels[k_int] = ratio / eg3
 
-    k7 = flint.arb(7)
-    mom7 = (flint.arb(2) / k7) ** arb_frac(3, 2) * flint.arb(5).gamma() / arb_frac(7, 2).gamma()
-    ratio7 = flint.arb(2) * mom7 / (flint.arb(1) + k7 ** arb_frac(-1, 2))
-    rel7 = ratio7 / eg3
-    rel7_exact = flint.arb(128) / (flint.arb(35) * (k7.sqrt() + flint.arb(1)))
-    assert rel7.overlaps(rel7_exact)
-    assert rel7 > flint.arb(1), f"Expected k=7 relative ratio > 1, got {rel7}"
-    assert rel7 > arb_frac(1003, 1000)
+    assert rels[1].overlaps(flint.arb(1))
+    for k_int in range(2, 7):
+        assert rels[k_int] < flint.arb(1), f"Expected k={k_int} relative ratio < 1, got {rels[k_int]}"
+
+    rel7_exact = flint.arb(128) / (flint.arb(35) * (flint.arb(7).sqrt() + flint.arb(1)))
+    assert rels[7].overlaps(rel7_exact)
+    assert rels[7] > flint.arb(1), f"Expected k=7 relative ratio > 1, got {rels[7]}"
+    assert rels[7] > arb_frac(1003, 1000)
 
     return {
         "int_margin": str(margin_int),
-        "rel_k6": str(rel6),
-        "rel_k7": str(rel7),
+        "k_le_6_all_le_1": "True (k=1 exact 1; k=2..6 strictly < 1)",
+        "rel_k6": str(rels[6]),
+        "rel_k7": str(rels[7]),
     }
 
 
@@ -498,7 +501,7 @@ def check_C7_divided_differences() -> dict[str, int]:
 def check_C8_mjcf_tropp_dominance() -> dict[str, int]:
     """
     C8: Verify Theorem 5 bound (p-1) strictly beats Mackey-Jordan-Chen-Farrell-Tropp
-    bound (p-1)^{p/2} throughout p in (2, 4].
+    bound (p-1)^{p/2} throughout p in [3, 4].
     """
     # Exact endpoints:
     # p=3: (p-1)^2 = 4 < 8 = (p-1)^3
@@ -507,13 +510,13 @@ def check_C8_mjcf_tropp_dominance() -> dict[str, int]:
     assert 3 < 9
 
     grid = 0
-    for num in range(21, 41):
+    for num in range(30, 41):
         pa = arb_frac(num, 10)
         ours = pa - flint.arb(1)
         mjcft = (pa - flint.arb(1)) ** (pa / flint.arb(2))
         assert ours < mjcft
         grid += 1
-    assert grid == 20
+    assert grid == 11
     return {"grid_points": grid}
 
 
