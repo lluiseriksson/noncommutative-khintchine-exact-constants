@@ -1,0 +1,9 @@
+name = "NoncommKhintchine"
+version = "1.0.0"
+defaultTargets = ["NoncommKhintchine"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "NoncommKhintchine"

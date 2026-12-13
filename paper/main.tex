@@ -1,0 +1,986 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\Herm}{\mathcal{H}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Area}{\operatorname{Area}}
+
+\title{Exact Optimal Constants and Phase Transitions in the Noncommutative Khintchine Inequality}
+\author{Llu\'is Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the exact optimal constants in the noncommutative (matrix) Khintchine inequality across continuous intervals of exponents $p > 2$ and dual exponents $q < 2$, resolving a longstanding gap left open since Lust-Piquard (1986), Lust-Piquard and Pisier (1991), Buchholz (2001, 2005), and Haagerup and Musat (2007), where exact constants were previously known only at even integers $p = 2m$ and at $q = 1$.
+For independent real Gaussian or Rademacher coefficients, we prove that the optimal Hermitian constant is $C_{p,\xi}^{\mathrm{Herm}} = 2^{1/p}$ and the optimal rectangular sum-norm constant is $K_{p,\xi}^{\mathrm{NC}} = 1$ for all $p \in (2, 3]$, with exact dual constant $L_{q,\xi}^{\mathrm{NC}} = 1$ for all $q \in [3/2, 2)$.
+For independent circularly symmetric complex Gaussian or Steinhaus coefficients, using a complex-pair singular-value Laplacian identity combined with the two-dimensional Divergence Theorem on the unit disk, we prove that $K_{p,\xi}^{\mathrm{NC}} = 1$ and $C_{p,\xi}^{\mathrm{Herm}} = M_{p,\xi}^{\mathrm{NC}} = 2^{1/p}$ hold on the entire interval $p \in (2, 4]$, with exact dual constant $L_{q,\xi}^{\mathrm{NC}} = 1$ for all $q \in [4/3, 2)$, and that $p = 4$ is the exact sharp phase-transition boundary beyond which $K_{p,\xi}^{\mathrm{NC}} > 1$.
+These results expose a universal jump discontinuity at $p = 2$ (from $C_2^{\mathrm{Herm}} = 1$ to $\lim_{p \to 2^+} C_p^{\mathrm{Herm}} = \sqrt{2}$), refute the naive extension of Buchholz's Gaussian constant $(\E|g|^p)^{1/p}$ throughout $(2, p_*^{\R})$ with $p_*^{\R} = 3.384155\dots$ (with minimal arrowhead counterexamples at $p = 3$ in dimension $d = 8$ for real Gaussians and $d = 17$ for Rademachers), and uncover an exact $2 \times 2$ curvature sign reversal $\kappa(p) = p(3-p)/(2(p-1))$ at $p = 3$.
+Finally, on $p \in [3, 4]$ we establish the sharp-endpoint bound $\E\Tr|\sum \xi_i A_i|^p \le (p-1)\Tr(V^{p/2})$ for real Gaussians and Rademachers, giving a five-line proof of Buchholz's $p = 4$ theorem while strictly improving the Mackey-Jordan-Chen-Farrell-Tropp bound $(p-1)^{p/2}$ across all of $(3, 4]$.
+Every finite-dimensional algebraic certificate, interval enclosure, and universal divided-difference identity is independently verified in a zero-float FLINT/Arb script, a 60-digit \texttt{mpmath} check, a \texttt{pytest} suite, and an \texttt{Init}-only Lean~4.36.0 library.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The classical commutative Khintchine inequality compares the $L_p$ moment of a Rademacher or Gaussian linear combination with its $\ell_2$ norm; its exact optimal constants were resolved for all $p \in (0, \infty)$ by Szarek~\cite{Szarek1976}, Haagerup~\cite{Haagerup1981}, and Nazarov and Podkorytov~\cite{NazarovPodkorytov2000}, with complex Steinhaus counterparts studied by Sawa~\cite{Sawa1985} and K\"onig~\cite{Konig2014}.
+In noncommutative probability and operator spaces, Lust-Piquard~\cite{LustPiquard1986} and Lust-Piquard and Pisier~\cite{LustPiquardPisier1991} established the noncommutative (matrix) Khintchine inequality in Schatten $p$-classes $S_p$, which has since become a cornerstone of random matrix theory, matrix concentration, and quantum information~\cite{Pisier1998,PisierXu2003,Tropp2015}.
+
+Despite nearly four decades of intense study, the \emph{exact} optimal constants in the noncommutative Khintchine inequality have remained known only at isolated integer exponents:
+\begin{enumerate}
+\item At even integers $p = 2m$ ($m \ge 1$), Buchholz~\cite{Buchholz2001,Buchholz2005} proved that for real Hermitian matrices $A_1, \dots, A_n$ and independent standard real Gaussians $g_1, \dots, g_n \sim \mathcal{N}(0, 1)$,
+\[
+\E\,\Tr\!\left|\sum_{i=1}^n g_i A_i\right|^{2m}
+\;\le\;
+(2m - 1)!!\,\Tr\!\left(\sum_{i=1}^n A_i^2\right)^{m}
+\;=\;
+\E[|g|^{2m}]\,\Tr(V^m),
+\]
+where $V = \sum_{i=1}^n A_i^2$, and the constant $((2m-1)!!)^{1/(2m)}$ is sharp (achieved already by $1 \times 1$ scalars).
+\item At $q = 1$, Haagerup and Musat~\cite{HaagerupMusat2007} solved a famous problem of Pisier by determining the exact optimal dual noncommutative Khintchine constant $\sqrt{2}$ for complex and real Gaussians (with the Rademacher constant at $q = 1$ also bounded by $\sqrt{2}$ via Haagerup and Musat~\cite{HaagerupMusat2007} and Pisier and Ricard~\cite{PisierRicard2017}).
+\item For general $p \ge 2$, the best known explicit bounds in matrix concentration theory, such as those of Chen, Gittens, and Tropp~\cite{ChenGittensTropp2012} and Mackey, Jordan, Chen, Farrell, and Tropp~\cite{MackeyEtAl2014}, yield constants of order $\sqrt{p - 1}$ (specifically $(p - 1)^{p/2}$ for the $p$-th power), leaving open the exact optimal constants at every non-even exponent $p > 2$ and every dual exponent $q \in (1, 2)$.
+\end{enumerate}
+
+The purpose of this paper is to determine the exact optimal noncommutative Khintchine constants across full continuous intervals of exponents $p > 2$ and dual exponents $q < 2$, for all four classical independent ensembles: standard real Gaussians, Rademachers, standard complex Gaussians, and Steinhaus variables.
+Unexpectedly, the optimal constants exhibit a universal jump discontinuity at $p = 2$, are strictly larger than the scalar Gaussian moment $(\E|g|^p)^{1/p}$ on an entire interval $(2, p_*^{\R})$, and obey a sharp phase transition at $p = 4$ for complex ensembles.
+
+\subsection{Definitions and Notation}
+
+For $d \ge 1$, let $\Herm_d$ denote the real vector space of $d \times d$ complex Hermitian matrices, $\Herm_d^+ \subset \Herm_d$ the cone of positive semidefinite matrices, and $M_{d_1 \times d_2}(\C)$ the space of $d_1 \times d_2$ complex matrices.
+For $W \in M_{d_1 \times d_2}(\C)$, write $|W| := (W^* W)^{1/2}$ and $\|W\|_{S_p} := (\Tr |W|^p)^{1/p}$ for $p \ge 1$.
+For $A_1, \dots, A_n \in \Herm_d$, set $V := \sum_{i=1}^n A_i^2 \in \Herm_d^+$.
+For $X_1, \dots, X_n \in M_{d_1 \times d_2}(\C)$, set the row and column variance matrices
+\[
+R := \sum_{i=1}^n X_i X_i^* \in \Herm_{d_1}^+,
+\qquad
+C := \sum_{i=1}^n X_i^* X_i \in \Herm_{d_2}^+.
+\]
+We consider four ensembles of i.i.d.\ zero-mean unit-variance scalar random variables $\xi = (\xi_1, \dots, \xi_n)$:
+\begin{itemize}
+\item \textbf{Real Gaussian} ($g_i \sim \mathcal{N}(0, 1)$);
+\item \textbf{Rademacher} ($\varepsilon_i \in \{-1, +1\}$ uniform);
+\item \textbf{Complex Gaussian} ($g_i^{\C} = (a_i + i b_i)/\sqrt{2}$ with $a_i, b_i \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1)$, so $\E|g_i^{\C}|^2 = 1$);
+\item \textbf{Steinhaus} ($z_i = e^{i\theta_i}$ with $\theta_i \sim \mathrm{Unif}[0, 2\pi)$).
+\end{itemize}
+
+\begin{definition}[Optimal Noncommutative Khintchine Constants]
+For $p \ge 2$ and an ensemble $\xi$, define the optimal Hermitian constant, rectangular sum-norm constant, and rectangular max-norm constant by
+\begin{align*}
+\big(C_{p,\xi}^{\mathrm{Herm}}\big)^p
+&:= \sup_{d, n \ge 1}\; \sup_{\substack{A_1, \dots, A_n \in \Herm_d \\ V \ne 0}}
+\frac{\E\,\Tr\left|\sum_{i=1}^n \xi_i A_i\right|^p}{\Tr(V^{p/2})}, \\
+\big(K_{p,\xi}^{\mathrm{NC}}\big)^p
+&:= \sup_{d_1, d_2, n \ge 1}\; \sup_{\substack{X_1, \dots, X_n \in M_{d_1 \times d_2}(\C) \\ R \ne 0}}
+\frac{\E\,\Tr\left|\sum_{i=1}^n \xi_i X_i\right|^p}{\Tr(R^{p/2}) + \Tr(C^{p/2})}, \\
+\big(M_{p,\xi}^{\mathrm{NC}}\big)^p
+&:= \sup_{d_1, d_2, n \ge 1}\; \sup_{\substack{X_1, \dots, X_n \in M_{d_1 \times d_2}(\C) \\ R \ne 0}}
+\frac{\E\,\Tr\left|\sum_{i=1}^n \xi_i X_i\right|^p}{\max\{\Tr(R^{p/2}),\, \Tr(C^{p/2})\}}.
+\end{align*}
+For $q \in (1, 2)$, define the optimal dual constant $L_{q,\xi}^{\mathrm{NC}}$ by
+\[
+\big(L_{q,\xi}^{\mathrm{NC}}\big)^q
+:= \sup_{d_1, d_2, n \ge 1}\; \sup_{\substack{W_1, \dots, W_n \in M_{d_1 \times d_2}(\C) \\ \text{not all } 0}}
+\frac{\inf_{W_i = Y_i + Z_i}\left(\Tr\!\left(\sum_{i=1}^n Y_i Y_i^*\right)^{q/2} + \Tr\!\left(\sum_{i=1}^n Z_i^* Z_i\right)^{q/2}\right)}{\E\,\Tr\left|\sum_{i=1}^n \xi_i W_i\right|^q}.
+\]
+\end{definition}
+
+Note that in $C_{p,\xi}^{\mathrm{Herm}}$, restricting to real symmetric matrices $A_i \in \mathcal{S}_d(\R)$ yields the exact same optimal constant for all four ensembles, because our upper bounds hold over all of $\Herm_d$ (and $M_{d_1 \times d_2}(\C)$) while all sharpness sequences are real symmetric.
+Also, for complex ensembles $\xi \in \{\mathrm{CGauss}, \mathrm{Steinhaus}\}$, $\sum_i \xi_i A_i$ is generally non-Hermitian even when $A_i \in \Herm_d$, and $|\sum_i \xi_i A_i|$ denotes the matrix modulus $((\sum_i \xi_i A_i)^*(\sum_i \xi_i A_i))^{1/2}$.
+
+\subsection{Statements of Main Theorems}
+
+\begin{theorem}[Exact Optimal Constants on {$p \in (2, 3]$} for Real Ensembles]\label{thm:real-23}
+Let $\xi$ be either the real Gaussian ensemble or the Rademacher ensemble. Then for every $p \in (2, 3]$,
+\[
+C_{p,\xi}^{\mathrm{Herm}} = 2^{1/p},
+\qquad
+K_{p,\xi}^{\mathrm{NC}} = 1,
+\qquad
+M_{p,\xi}^{\mathrm{NC}} = 2^{1/p}.
+\]
+Equivalently, for all $d, d_1, d_2, n \ge 1$, all $A_i \in \Herm_d$, and all $X_i \in M_{d_1 \times d_2}(\C)$,
+\[
+\E\,\Tr\!\left|\sum_{i=1}^n \xi_i A_i\right|^p \le 2\,\Tr(V^{p/2}),
+\qquad
+\E\,\Tr\!\left|\sum_{i=1}^n \xi_i X_i\right|^p \le \Tr(R^{p/2}) + \Tr(C^{p/2}),
+\]
+and the constants $2$ and $1$ are sharp for every $p \in (2, 3]$.
+\end{theorem}
+
+\begin{theorem}[Exact Optimal Constants on {$p \in (2, 4]$} and Sharp Phase Transition at $p = 4$ for Complex Ensembles]\label{thm:complex-24}
+Let $\xi$ be either the complex Gaussian ensemble or the Steinhaus ensemble. Then:
+\begin{enumerate}
+\item For every $p \in (2, 4]$,
+\[
+K_{p,\xi}^{\mathrm{NC}} = 1,
+\qquad
+C_{p,\xi}^{\mathrm{Herm}} = M_{p,\xi}^{\mathrm{NC}} = 2^{1/p}.
+\]
+Equivalently, for all $d_1, d_2, n \ge 1$ and all $X_1, \dots, X_n \in M_{d_1 \times d_2}(\C)$,
+\[
+\E\,\Tr\!\left|\sum_{i=1}^n \xi_i X_i\right|^p \le \Tr(R^{p/2}) + \Tr(C^{p/2}),
+\]
+and the constant $1$ is sharp throughout $p \in (2, 4]$.
+\item At $p = 4$, one has the exact identities
+\begin{align*}
+\E\,\Tr\!\left|\sum_{i=1}^n g_i^{\C} X_i\right|^4 &= \Tr(R^2) + \Tr(C^2), \\
+\E\,\Tr\!\left|\sum_{i=1}^n z_i X_i\right|^4 &= \Tr(R^2) + \Tr(C^2) - \sum_{i=1}^n \Tr\!\big((X_i X_i^*)^2\big).
+\end{align*}
+\item For every $p > 4$,
+\[
+\big(K_{p,\xi}^{\mathrm{NC}}\big)^p \ge \frac{\Gamma(1 + p/2)}{2} > 1.
+\]
+Hence $p = 4$ is the exact sharp phase-transition boundary for both circularly symmetric complex ensembles.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Sharp Dual Noncommutative Khintchine Constants]\label{thm:dual}
+Let $q \in (1, 2)$.
+\begin{enumerate}
+\item If $\xi$ is real Gaussian or Rademacher, then $L_{q,\xi}^{\mathrm{NC}} = 1$ for every $q \in [3/2, 2)$.
+\item If $\xi$ is complex Gaussian or Steinhaus, then $L_{q,\xi}^{\mathrm{NC}} = 1$ for every $q \in [4/3, 2)$.
+\item In both ranges, for all $d_1, d_2, n \ge 1$ and all $W_1, \dots, W_n \in M_{d_1 \times d_2}(\C)$,
+\[
+\inf_{W_i = Y_i + Z_i}\left(\Tr\!\left(\sum_{i=1}^n Y_i Y_i^*\right)^{q/2} + \Tr\!\left(\sum_{i=1}^n Z_i^* Z_i\right)^{q/2}\right)
+\;\le\;
+\E\,\Tr\!\left|\sum_{i=1}^n \xi_i W_i\right|^q,
+\]
+and for all $A_1, \dots, A_n \in \Herm_d$,
+\[
+\inf_{A_i = B_i + B_i^*} \Tr\!\left(\sum_{i=1}^n B_i B_i^*\right)^{q/2}
+\;\le\;
+\frac{1}{2}\,\E\,\Tr\!\left|\sum_{i=1}^n \xi_i A_i\right|^q,
+\]
+with both constants $1$ and $1/2$ sharp.
+\item Below the scalar critical exponents $q_*^{\R} = 1.280426381921423\dots$ (unique solution of $2^{1-q} = \E|g|^q$) and $q_*^{\C} = 1.165395687940325\dots$ (unique solution of $2^{1-q} = \Gamma(1+q/2)$), the constant $1$ fails even for $1 \times 1$ scalars: $L_{q,\mathrm{Gauss}}^{\mathrm{NC}} > 1$ for $q \in (1, q_*^{\R})$ and $L_{q,\mathrm{CGauss}}^{\mathrm{NC}} > 1$ for $q \in (1, q_*^{\C})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Jump Discontinuity at $p = 2$, Refutation of Buchholz's Constant on $(2, p_*^{\R})$, and $2 \times 2$ Phase Transition at $p = 3$]\label{thm:discontinuity}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Universal jump discontinuity:} For all four ensembles $\xi$,
+\[
+C_{2,\xi}^{\mathrm{Herm}} = 1 \;<\; \sqrt{2} = \lim_{p \to 2^+} C_{p,\xi}^{\mathrm{Herm}},
+\qquad
+K_{2,\xi}^{\mathrm{NC}} = 2^{-1/2} \;<\; 1 = \lim_{p \to 2^+} K_{p,\xi}^{\mathrm{NC}},
+\]
+and symmetrically in the dual range $L_{2,\xi}^{\mathrm{NC}} = 2^{-1/2} < 1 = \lim_{q \to 2^-} L_{q,\xi}^{\mathrm{NC}}$.
+\item \textbf{Refutation of Buchholz's constant on $(2, p_*^{\R})$:} Let $p_*^{\R} = 3.384155107148702\dots$ be the unique root of $\E|g|^p = 2$ on $(2, \infty)$. For every $p \in (2, p_*^{\R})$ and both $\xi \in \{\mathrm{Gauss}, \mathrm{Rad}\}$,
+\[
+\big(C_{p,\xi}^{\mathrm{Herm}}\big)^p \ge 2 > \E[|g|^p].
+\]
+At $p = 3$, the asymptotic excess is $2 / \E|g|^3 = \sqrt{\pi/2} \approx 1.253314$, and the rank-$2$ arrowhead family $A_j = k^{-1/2}(e_1 e_{j+1}^* + e_{j+1} e_1^*) \in \Herm_{k+1}$ breaks Buchholz's constant minimally at $d = 8$ ($k = 7$) for real Gaussians (via the exact integer margin $93^2 - 7 \cdot 35^2 = 74 > 0$, while $d = 7$ fails) and minimally at $d = 17$ ($k = 16$) for Rademachers (via $(8/5)^2 > 8/\pi \iff \pi > 25/8$, while $d = 16$ fails).
+\item \textbf{Minimal noncommutative dimension $d = 2$:} For $A_1 = \diag(1, 0)$ and $A_2 = \varepsilon \sigma_x \in \Herm_2$ with $\sigma_x = \left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$ and $g_1, g_2 \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1)$,
+\[
+\lim_{\varepsilon \to 0^+} \frac{1}{\varepsilon^2}
+\left(\frac{\E\,\Tr|g_1 A_1 + g_2 A_2|^p}{\E[|g|^p]\,\Tr((A_1^2 + A_2^2)^{p/2})} - 1\right)
+\;=\;
+\frac{p(3 - p)}{2(p - 1)}
+\qquad (\forall\, p > 2).
+\]
+In particular, Buchholz's constant already fails in dimension $d = 2$ for every $p \in (2, 3)$, transitions to zero curvature at $p = 3$, and has strictly negative curvature for $p > 3$. At $p = 5/2$ and $\varepsilon = 1/10$, the explicit $2 \times 2$ ratio satisfies $1.0010639 < R_{2 \times 2}(5/2, 1/10) < 1.0012791$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp-Endpoint Bound on {$p \in [3, 4]$} and Short Proof of Buchholz's $p = 4$ Theorem]\label{thm:real-34}
+Let $\xi$ be either the real Gaussian ensemble or the Rademacher ensemble. Then for every $p \in [3, 4]$, all $d, d_1, d_2, n \ge 1$, all $A_i \in \Herm_d$, and all $X_i \in M_{d_1 \times d_2}(\C)$,
+\[
+\E\,\Tr\!\left|\sum_{i=1}^n \xi_i A_i\right|^p \le (p - 1)\,\Tr(V^{p/2}),
+\qquad
+\E\,\Tr\!\left|\sum_{i=1}^n \xi_i X_i\right|^p \le \frac{p - 1}{2}\big(\Tr(R^{p/2}) + \Tr(C^{p/2})\big).
+\]
+This bound is exact at both endpoints ($2$ at $p = 3$ and Buchholz's $3$ at $p = 4$) and strictly improves the Mackey-Jordan-Chen-Farrell-Tropp bound $(p - 1)^{p/2}$ throughout $(3, 4]$. By duality, for every $q \in [4/3, 3/2]$,
+\[
+\big(L_{q,\xi}^{\mathrm{NC}}\big)^q \le \big(2(q - 1)\big)^{-(q - 1)}.
+\]
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the optimal constants across all four ensembles and exponent regimes.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Regime & Real Gauss & Rademacher & Complex Gauss & Steinhaus \\
+\midrule
+$p = 2$ ($K_2^{\mathrm{NC}}, C_2^{\mathrm{Herm}}$) & $2^{-1/2},\; 1$ & $2^{-1/2},\; 1$ & $2^{-1/2},\; 1$ & $2^{-1/2},\; 1$ \\
+$p \in (2, 3]$ ($K_p^{\mathrm{NC}}, C_p^{\mathrm{Herm}}$) & $1,\; 2^{1/p}$ (Thm~\ref{thm:real-23}) & $1,\; 2^{1/p}$ (Thm~\ref{thm:real-23}) & $1,\; 2^{1/p}$ (Thm~\ref{thm:complex-24}) & $1,\; 2^{1/p}$ (Thm~\ref{thm:complex-24}) \\
+$p \in (3, 4]$ ($K_p^{\mathrm{NC}}, C_p^{\mathrm{Herm}}$) & $\le (\frac{p-1}{2})^{1/p},\, (p-1)^{1/p}$ & $\le (\frac{p-1}{2})^{1/p},\, (p-1)^{1/p}$ & $1,\; 2^{1/p}$ (Thm~\ref{thm:complex-24}) & $1,\; 2^{1/p}$ (Thm~\ref{thm:complex-24}) \\
+$p = 4$ ($C_4^{\mathrm{Herm}}$) & $3^{1/4}$ (Thm~\ref{thm:real-34}) & $3^{1/4}$ (Thm~\ref{thm:real-34}) & $2^{1/4}$ (Thm~\ref{thm:complex-24}) & $2^{1/4}$ (Thm~\ref{thm:complex-24}) \\
+$p > 4$ ($K_p^{\mathrm{NC}}$) & $> 1$ (scalar) & $> 1$ (CLT) & $> 1$ (Thm~\ref{thm:complex-24}) & $> 1$ (Thm~\ref{thm:complex-24}) \\
+Dual $q \in [3/2, 2)$ ($L_q^{\mathrm{NC}}$) & $1$ (Thm~\ref{thm:dual}) & $1$ (Thm~\ref{thm:dual}) & $1$ (Thm~\ref{thm:dual}) & $1$ (Thm~\ref{thm:dual}) \\
+Dual $q \in [4/3, 3/2)$ ($L_q^{\mathrm{NC}}$) & $\le (2(q-1))^{-1+1/q}$ & $\le (2(q-1))^{-1+1/q}$ & $1$ (Thm~\ref{thm:dual}) & $1$ (Thm~\ref{thm:dual}) \\
+Dual $q = 1$ ($L_1^{\mathrm{NC}}$) & $\sqrt{2}$~\cite{HaagerupMusat2007} & $\le \sqrt{2}$~\cite{HaagerupMusat2007} & $\sqrt{2}$~\cite{HaagerupMusat2007} & $\le \sqrt{2}$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact optimal constants and sharp phase transitions across all four ensembles.}
+\label{tab:summary}
+\end{table}
+
+\section{Analytical Preliminaries}
+
+For $p > 2$, define $f(x) := |x|^p$ on $\R$, so $f \in C^2(\R)$ with $f'(x) = p|x|^{p-2} x$ and $f''(x) = p(p-1)|x|^{p-2}$.
+Define the divided difference of $f'$ on $\R^2$ by
+\[
+f'^{[1]}(x, y) :=
+\begin{cases}
+\dfrac{f'(x) - f'(y)}{x - y}, & x \ne y, \\[8pt]
+f''(x), & x = y,
+\end{cases}
+\]
+which is continuous on all of $\R^2$ because $f' \in C^1(\R)$.
+For $H \in \Herm_d$, set $\Phi_p(H) := \Tr(f(H)) = \Tr(|H|^p)$, and for $W \in M_{d_1 \times d_2}(\C)$, set $\psi_p(W) := \Tr((W^* W)^{p/2}) = \Tr(|W|^p)$.
+
+\begin{lemma}[Second Fr\'echet Derivative of $\Phi_p$]\label{lem:dk}
+Let $p > 2$. Then $\Phi_p \in C^2(\Herm_d)$. For any $H = U \Lambda U^* \in \Herm_d$ (with $U$ unitary and $\Lambda = \diag(\lambda_1, \dots, \lambda_d)$) and any $A \in \Herm_d$,
+\[
+D\Phi_p(H)[A] = \Tr(f'(H) A),
+\qquad
+D^2\Phi_p(H)[A, A] = \sum_{j,k=1}^d f'^{[1]}(\lambda_j, \lambda_k)\,|(U^* A U)_{jk}|^2.
+\]
+\end{lemma}
+
+\begin{proof}
+We give a self-contained proof covering zero and repeated eigenvalues without singularities (see also Daleckii and Krein~\cite{DaleckiiKrein1956} and Bhatia~\cite[Theorem~V.3.3]{Bhatia1997}).
+For any monomial $q(x) = x^r$ ($r \ge 2$), expanding $\Tr((H + tA)^r)$ yields $\frac{d}{dt}\Tr(q(H + tA)) = \Tr(q'(H + tA) A)$ and
+\[
+\left.\frac{d^2}{dt^2}\right|_{t=0} \Tr(q(H + tA))
+= \left.\frac{d}{dt}\right|_{t=0} r\,\Tr\!\big((H + tA)^{r-1} A\big)
+= r \sum_{a + b = r - 2} \Tr(H^a A H^b A).
+\]
+Writing $\tilde{A} = U^* A U$, we obtain
+\[
+r \sum_{a + b = r - 2} \Tr(H^a A H^b A)
+= \sum_{j,k=1}^d \left(r \sum_{a + b = r - 2} \lambda_j^a \lambda_k^b\right) |\tilde{A}_{jk}|^2
+= \sum_{j,k=1}^d (q')^{[1]}(\lambda_j, \lambda_k)\,|\tilde{A}_{jk}|^2.
+\]
+By linearity, the identities hold for every polynomial $q$ and every $t \in \R$ (with $H$ replaced by $H + tA$).
+Fix $H, A \in \Herm_d$ and choose $R > \|H\|_{\mathrm{op}} + \|A\|_{\mathrm{op}}$.
+Since $f \in C^2([-R, R])$, by Weierstrass approximation there exists a sequence of polynomials $q_m$ converging to $f$ in $C^2([-R, R])$.
+For all $t \in [-1, 1]$, the spectrum of $H + tA$ lies in $[-R, R]$, and by the Mean Value Theorem $\sup_{x,y \in [-R, R]} |(q_m')^{[1]}(x, y) - f'^{[1]}(x, y)| \le \|q_m'' - f''\|_{C([-R, R])} \to 0$.
+Hence $t \mapsto \Tr(q_m(H + tA))$ converges in $C^2([-1, 1])$ to $t \mapsto \Phi_p(H + tA)$, yielding both formulas at $t = 0$.
+Moreover, on the ball $\|H\|_{\mathrm{op}} \le R - 1$, the continuous polynomial maps $H \mapsto D^2\Phi_{q_m}(H)$ satisfy
+\[
+\big|D^2\Phi_{q_m}(H)[A, A] - D^2\Phi_p(H)[A, A]\big|
+\le \|q_m'' - f''\|_{C([-R, R])}\,\|A\|_{S_2}^2,
+\]
+so by polarization $D^2\Phi_{q_m} \to D^2\Phi_p$ uniformly on compact subsets of $\Herm_d$. Thus $H \mapsto D^2\Phi_p(H)$ is continuous and $\Phi_p \in C^2(\Herm_d)$.
+\end{proof}
+
+\begin{lemma}[Complex-Pair SVD Laplacian Identity]\label{lem:svd-lap}
+Let $p > 2$, $d_1, d_2 \ge 1$, and $W_0, X \in M_{d_1 \times d_2}(\C)$. Let $W_0 = U \Sigma V^*$ be a full singular value decomposition with $U \in U(d_1)$, $V \in U(d_2)$, and singular values $\sigma_1, \dots, \sigma_r \ge 0$ ($r = \min(d_1, d_2)$). Pad with zeros by setting $\sigma_j := 0$ for $r < j \le d_1$, $\tau_k := \sigma_k$ for $1 \le k \le r$, and $\tau_k := 0$ for $r < k \le d_2$. Then the function $g(u, v) := \psi_p(W_0 + (u + iv) X)$ lies in $C^2(\R^2)$ and satisfies
+\[
+\Delta g(0, 0)
+= \left(\frac{\partial^2 g}{\partial u^2} + \frac{\partial^2 g}{\partial v^2}\right)(0, 0)
+= 2p \sum_{j=1}^{d_1} \sum_{k=1}^{d_2} \frac{\sigma_j^p - \tau_k^p}{\sigma_j^2 - \tau_k^2}\,|(U^* X V)_{jk}|^2,
+\]
+with the continuous convention $\frac{x^p - y^p}{x^2 - y^2} = \frac{p}{2} x^{p-2}$ when $x = y > 0$ and $0$ when $x = y = 0$.
+\end{lemma}
+
+\begin{proof}
+Consider the Hermitian dilation $H(W) := \left(\begin{smallmatrix} 0 & W \\ W^* & 0 \end{smallmatrix}\right) \in \Herm_{d_1 + d_2}$.
+Since the eigenvalues of $H(W)$ are $\pm \sigma_1(W), \dots, \pm \sigma_r(W)$ together with $|d_1 - d_2|$ zeros, we have $\psi_p(W) = \frac{1}{2}\Phi_p(H(W))$.
+Setting $H_0 := H(W_0)$, $A := H(X)$, and $\tilde{A} := H(i X)$, Lemma~\ref{lem:dk} implies $g \in C^2(\R^2)$ and
+\[
+\Delta g(0, 0) = \frac{1}{2}\Big(D^2\Phi_p(H_0)[A, A] + D^2\Phi_p(H_0)[\tilde{A}, \tilde{A}]\Big).
+\]
+Let $e_1, \dots, e_{d_1}$ be the columns of $U$ (embedded in $\C^{d_1} \oplus \{0\}$) and $f_1, \dots, f_{d_2}$ the columns of $V$ (embedded in $\{0\} \oplus \C^{d_2}$).
+An orthonormal eigenbasis of $H_0$ is formed by:
+\begin{itemize}
+\item $u_j^{\alpha} := \frac{1}{\sqrt{2}}\binom{e_j}{\alpha f_j}$ with eigenvalue $\alpha \sigma_j$ for $1 \le j \le r$ and $\alpha \in \{+, -\}$;
+\item $w_j := \binom{e_j}{0}$ with eigenvalue $0$ for $r < j \le d_1$ (if $d_1 > d_2$);
+\item $z_k := \binom{0}{f_k}$ with eigenvalue $0$ for $r < k \le d_2$ (if $d_2 > d_1$).
+\end{itemize}
+Set $B := U^* X V \in M_{d_1 \times d_2}(\C)$. We evaluate $|M_{ab}|^2 + |\tilde{M}_{ab}|^2$ for every pair of basis vectors, where $M$ and $\tilde{M}$ denote $A$ and $\tilde{A}$ in this eigenbasis.
+
+\emph{Block 1 ($1 \le j, k \le r$, $\alpha, \beta \in \{+, -\}$):} Direct computation gives
+\[
+(u_j^\alpha)^* A u_k^\beta = \frac{1}{2}\big(\beta B_{jk} + \alpha \overline{B_{kj}}\big),
+\qquad
+(u_j^\alpha)^* \tilde{A} u_k^\beta = \frac{i}{2}\big(\beta B_{jk} - \alpha \overline{B_{kj}}\big).
+\]
+By the parallelogram law, the cross terms cancel identically:
+\[
+|(u_j^\alpha)^* A u_k^\beta|^2 + |(u_j^\alpha)^* \tilde{A} u_k^\beta|^2
+= \frac{1}{2}\big(|B_{jk}|^2 + |B_{kj}|^2\big),
+\]
+independently of $(\alpha, \beta)$. Since $f'$ is odd, $f'^{[1]}(-x, -y) = f'^{[1]}(x, y)$ and $f'^{[1]}(-x, y) = f'^{[1]}(x, -y)$. Moreover, for $x, y \ge 0$ with $x \ne y$,
+\[
+f'^{[1]}(x, y) + f'^{[1]}(x, -y)
+= p\frac{x^{p-1} - y^{p-1}}{x - y} + p\frac{x^{p-1} + y^{p-1}}{x + y}
+= 2p\,\frac{x^p - y^p}{x^2 - y^2},
+\]
+and at $x = y > 0$ we get $p(p-1)x^{p-2} + p x^{p-2} = p^2 x^{p-2} = 2p \cdot \frac{p}{2} x^{p-2}$ (and $0$ at $x = y = 0$). Summing over all four choices of $(\alpha, \beta) \in \{+, -\}^2$ and symmetrizing in $(j, k)$ contributes
+\[
+\sum_{j,k=1}^r 2 \cdot 2p\,\frac{\sigma_j^p - \sigma_k^p}{\sigma_j^2 - \sigma_k^2} \cdot \frac{1}{2}\big(|B_{jk}|^2 + |B_{kj}|^2\big)
+= 4p \sum_{j,k=1}^r \frac{\sigma_j^p - \tau_k^p}{\sigma_j^2 - \tau_k^2}\,|B_{jk}|^2.
+\]
+
+\emph{Block 2 ($d_2 > d_1 = r$, involving $z_k$ for $r < k \le d_2$):} All $(z_{k_1}, z_{k_2})$ entries vanish. For $1 \le j \le r$, $r < k \le d_2$, and $\alpha \in \{+, -\}$, we have $(u_j^\alpha)^* A z_k = \frac{1}{\sqrt{2}} B_{jk}$ and $(u_j^\alpha)^* \tilde{A} z_k = \frac{i}{\sqrt{2}} B_{jk}$, so the squared moduli sum to $|B_{jk}|^2$, and equally for the transpose pair $(z_k, u_j^\alpha)$. Since $f'^{[1]}(\pm \sigma_j, 0) = p \sigma_j^{p-2}$, summing over $\alpha \in \{+, -\}$ and both orientations yields
+\[
+\sum_{j=1}^r \sum_{k=r+1}^{d_2} 2\big(p\sigma_j^{p-2} + p\sigma_j^{p-2}\big)|B_{jk}|^2
+= 4p \sum_{j=1}^r \sum_{k=r+1}^{d_2} \frac{\sigma_j^p - 0^p}{\sigma_j^2 - 0^2}\,|B_{jk}|^2.
+\]
+
+\emph{Block 3 ($d_1 > d_2 = r$, involving $w_j$ for $r < j \le d_1$):} By exact symmetry, the pairs $(w_j, u_k^\beta)$ and $(u_k^\beta, w_j)$ contribute $4p \sum_{j=r+1}^{d_1} \sum_{k=1}^r \frac{0^p - \tau_k^p}{0^2 - \tau_k^2}|B_{jk}|^2$.
+
+Combining all three blocks and multiplying by $\frac{1}{2}$ yields the claimed identity.
+\end{proof}
+
+\begin{lemma}[L\"owner-Heinz Operator Concavity and Monotonicity on $\Herm_d^+$]\label{lem:lh}
+For every $s \in (0, 1]$, the map $Z \mapsto Z^s$ on $\Herm_d^+$ is operator monotone and operator concave: if $0 \preceq Z_1 \preceq Z_2$ then $Z_1^s \preceq Z_2^s$, and for any $\Herm_d^+$-valued random matrix $Z$ with $\E\|Z\|_{\mathrm{op}} < \infty$,
+\[
+\E[Z^s] \preceq (\E[Z])^s.
+\]
+\end{lemma}
+
+\begin{proof}
+For $s = 1$, both statements are trivial. For $s \in (0, 1)$, we use the integral representation
+\[
+t^s = \frac{\sin(\pi s)}{\pi} \int_0^\infty \lambda^{s-1}\!\left(1 - \frac{\lambda}{\lambda + t}\right) d\lambda
+\qquad (t \ge 0).
+\]
+Hence for every $Z \in \Herm_d^+$ (including singular $Z$),
+\[
+Z^s = \frac{\sin(\pi s)}{\pi} \int_0^\infty \lambda^{s-1}\big(I - \lambda(\lambda I + Z)^{-1}\big)\,d\lambda.
+\]
+For every fixed $\lambda > 0$, $\lambda I + Z \succ 0$. Since $Y \mapsto Y^{-1}$ is operator antitone and operator convex on the positive definite cone (via Schur complement, as $\left(\begin{smallmatrix} Y & I \\ I & Y^{-1} \end{smallmatrix}\right) \succeq 0$), the map $Z \mapsto I - \lambda(\lambda I + Z)^{-1}$ is operator monotone and operator concave on $\Herm_d^+$. Integrating against the positive measure $\frac{\sin(\pi s)}{\pi}\lambda^{s-1} d\lambda$ yields both operator monotonicity and Jensen's operator inequality $\E[Z^s] \preceq (\E[Z])^s$.
+\end{proof}
+
+\begin{lemma}[Scalar Divided-Difference Inequalities]\label{lem:scalar-dd}
+Let $f(x) = |x|^p$.
+\begin{enumerate}
+\item For every $p \in (2, 3]$ and all $x, y \in \R$,
+\[
+f'^{[1]}(x, y) \le p\big(|x|^{p-2} + |y|^{p-2}\big).
+\]
+For every $p > 3$, this inequality fails for all $0 < y < x$.
+\item For every $p \in [3, 4]$ and all $x, y \in \R$,
+\[
+f'^{[1]}(x, y) \le \frac{p(p - 1)}{2}\big(|x|^{p-2} + |y|^{p-2}\big).
+\]
+\item For every $p \in (2, 4]$ and all $u, v \ge 0$,
+\[
+\frac{u^{p/2} - v^{p/2}}{u - v} \le u^{p/2 - 1} + v^{p/2 - 1}
+\]
+(with continuous value $\frac{p}{2} u^{p/2-1}$ at $u = v$). Equality holds identically at $p = 4$, and for every $p > 4$ the inequality fails for all $0 < v < u$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) At $x = y$, $f'^{[1]}(x, x) = p(p-1)|x|^{p-2} \le 2p|x|^{p-2}$ since $p \le 3$.
+For $x \ne y$, by symmetry and homogeneity we may assume $x = 1$ and $|y| = t \in [0, 1)$.
+If $y = t \ge 0$, then
+\[
+\frac{1 - t^{p-1}}{1 - t} \le 1 + t^{p-2}
+\;\iff\;
+1 - t^{p-1} \le 1 + t^{p-2} - t - t^{p-1}
+\;\iff\;
+t \le t^{p-2},
+\]
+which holds for all $t \in [0, 1)$ precisely when $p - 2 \le 1$, i.e., $p \le 3$, and reverses strictly for every $t \in (0, 1)$ when $p > 3$.
+If $y = -t < 0$, then $t^{p-1} \le t$ (since $p - 1 > 1$ and $t \in (0, 1)$), so $\frac{1 + t^{p-1}}{1 + t} \le 1 \le 1 + t^{p-2}$.
+
+(2) For $p \in [3, 4]$, we have $p - 2 \in [1, 2]$, so $f''(z) = p(p - 1)|z|^{p-2}$ is convex on $\R$.
+By the Fundamental Theorem of Calculus and the Hermite-Hadamard inequality on the interval between $x$ and $y$,
+\[
+f'^{[1]}(x, y) = \int_0^1 f''\big((1 - \theta) x + \theta y\big)\,d\theta
+\le \frac{f''(x) + f''(y)}{2}
+= \frac{p(p - 1)}{2}\big(|x|^{p-2} + |y|^{p-2}\big).
+\]
+
+(3) Write $r := p/2 \in (1, 2]$. At $u = v$, $r u^{r-1} \le 2 u^{r-1}$ since $r \le 2$.
+For $0 \le v < u$, set $t = v/u \in [0, 1)$; as in (1),
+\[
+\frac{1 - t^r}{1 - t} \le 1 + t^{r-1}
+\;\iff\;
+t \le t^{r-1},
+\]
+which holds for all $t \in [0, 1)$ precisely when $r - 1 \le 1$, i.e., $p \le 4$, holds with equality identically when $r = 2$ ($p = 4$), and reverses strictly for all $t \in (0, 1)$ when $p > 4$.
+\end{proof}
+
+\section{Exact Optimal Constants on \texorpdfstring{$(2, 3]$}{(2, 3]} and \texorpdfstring{$(2, 4]$}{(2, 4]}}
+
+\subsection{Proof of Theorem~\ref{thm:real-23}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:real-23}]
+We first prove the Hermitian upper bound $\E\,\Tr|\sum_{i=1}^n \xi_i A_i|^p \le 2\,\Tr(V^{p/2})$ for $p \in (2, 3]$ and $A_1, \dots, A_n \in \Herm_d$.
+Let $s := (p - 2)/2 \in (0, 1/2] \subset (0, 1]$.
+By Lemma~\ref{lem:dk} and Lemma~\ref{lem:scalar-dd}(1), for every $H = U\Lambda U^* \in \Herm_d$ and $A \in \Herm_d$,
+\begin{align}
+D^2\Phi_p(H)[A, A]
+&= \sum_{j,k=1}^d f'^{[1]}(\lambda_j, \lambda_k)\,|(U^* A U)_{jk}|^2 \nonumber\\
+&\le p \sum_{j,k=1}^d \big(|\lambda_j|^{p-2} + |\lambda_k|^{p-2}\big)\,|(U^* A U)_{jk}|^2
+= 2p\,\Tr\big(|H|^{p-2} A^2\big), \label{eq:hess-real-23}
+\end{align}
+where the last equality uses symmetry of $|(U^* A U)_{jk}|^2 = |(U^* A U)_{kj}|^2$ and $\sum_k |(U^* A U)_{jk}|^2 = (U^* A^2 U)_{jj}$.
+
+\emph{Case 1: Real Gaussian.} Let $X := \sum_{i=1}^n g_i A_i$ and $F(g) := \Phi_p(X)$.
+Since $\Phi_p$ is positively homogeneous of degree $p$, Euler's identity gives $p F(g) = \sum_{i=1}^n g_i \partial_{g_i} F(g)$.
+By Lemma~\ref{lem:dk}, $\partial_{g_i} F(g) = \Tr(f'(X) A_i)$ is $C^1$ in $g_i$ with polynomial growth $|\partial_{g_i} F(g)| \le C(1 + \|g\|_2^{p-1})$ and $|\partial_{g_i}^2 F(g)| \le C(1 + \|g\|_2^{p-2})$.
+Applying one-dimensional Gaussian integration by parts (Stein's lemma) to each coordinate $g_i$ conditioned on $\{g_j : j \ne i\}$, summing over $i$, and applying \eqref{eq:hess-real-23}, we obtain
+\[
+p\,\E\,\Tr|X|^p
+= \sum_{i=1}^n \E\big[D^2\Phi_p(X)[A_i, A_i]\big]
+\le 2p \sum_{i=1}^n \E\,\Tr\big((X^2)^s A_i^2\big)
+= 2p\,\Tr\big(\E[(X^2)^s]\, V\big).
+\]
+Since $\E[X^2] = \sum_{i=1}^n A_i^2 = V$ and $V \succeq 0$, Lemma~\ref{lem:lh} gives $\E[(X^2)^s] \preceq V^s$, whence
+\[
+\E\,\Tr|X|^p \le 2\,\Tr(V^s V) = 2\,\Tr(V^{p/2}).
+\]
+
+\emph{Case 2: Rademacher.} Let $S := \sum_{i=1}^n \varepsilon_i A_i$ and $S^{(i)} := S - \varepsilon_i A_i$.
+By Euler homogeneity, $p\,\Tr|S|^p = \sum_{i=1}^n \varepsilon_i D\Phi_p(S)[A_i]$.
+Conditioning on $S^{(i)}$ and applying the Fundamental Theorem of Calculus to the $C^1$ function $t \mapsto D\Phi_p(S^{(i)} + t A_i)[A_i]$ on $[-1, 1]$ gives
+\begin{align*}
+\E_{\varepsilon_i}\big[\varepsilon_i D\Phi_p(S^{(i)} + \varepsilon_i A_i)[A_i]\big]
+&= \frac{1}{2}\Big(D\Phi_p(S^{(i)} + A_i)[A_i] - D\Phi_p(S^{(i)} - A_i)[A_i]\Big) \\
+&= \frac{1}{2} \int_{-1}^1 D^2\Phi_p(S^{(i)} + t A_i)[A_i, A_i]\,dt.
+\end{align*}
+Taking full expectation, summing over $i = 1, \dots, n$, and inserting \eqref{eq:hess-real-23} gives
+\[
+\E\,\Tr|S|^p \le \sum_{i=1}^n \int_{-1}^1 \Tr\!\Big(\E\big[((S^{(i)} + t A_i)^2)^s\big] A_i^2\Big)\,dt.
+\]
+For every $t \in [-1, 1]$, independence of $\varepsilon_j$ ($j \ne i$) gives
+\[
+\E\big[(S^{(i)} + t A_i)^2\big]
+= \sum_{j \ne i} A_j^2 + t^2 A_i^2
+= V - (1 - t^2) A_i^2
+\preceq V.
+\]
+By Lemma~\ref{lem:lh} (both operator concavity and operator monotonicity for $s \in (0, 1]$), $\E[((S^{(i)} + t A_i)^2)^s] \preceq (V - (1-t^2)A_i^2)^s \preceq V^s$.
+Since $A_i^2 \succeq 0$, integrating over $t \in [-1, 1]$ (length $2$) yields
+\[
+\E\,\Tr|S|^p \le 2 \sum_{i=1}^n \Tr(V^s A_i^2) = 2\,\Tr(V^{p/2}).
+\]
+
+\emph{Rectangular consequences.} Given $X_1, \dots, X_n \in M_{d_1 \times d_2}(\C)$, form the Hermitian dilations $A_i = \left(\begin{smallmatrix} 0 & X_i \\ X_i^* & 0 \end{smallmatrix}\right) \in \Herm_{d_1 + d_2}$.
+Then $\Tr|\sum \xi_i A_i|^p = 2\,\Tr|\sum \xi_i X_i|^p$ and $V = \sum A_i^2 = \diag(R, C)$, so $\Tr(V^{p/2}) = \Tr(R^{p/2}) + \Tr(C^{p/2})$.
+Applying the Hermitian bound to $\{A_i\}$ divides out the factor of $2$ and gives
+\[
+\E\,\Tr\!\left|\sum_{i=1}^n \xi_i X_i\right|^p \le \Tr(R^{p/2}) + \Tr(C^{p/2}) \le 2\max\{\Tr(R^{p/2}),\, \Tr(C^{p/2})\}.
+\]
+Thus $C_{p,\xi}^{\mathrm{Herm}} \le 2^{1/p}$, $K_{p,\xi}^{\mathrm{NC}} \le 1$, and $M_{p,\xi}^{\mathrm{NC}} \le 2^{1/p}$.
+
+\emph{Sharpness for all $p > 2$.} For $k \ge 1$, define the real symmetric rank-$2$ arrowhead matrices
+\begin{equation}\label{eq:arrowhead}
+A_j := k^{-1/2}\big(e_1 e_{j+1}^* + e_{j+1} e_1^*\big) \in \Herm_{k+1},
+\qquad j = 1, \dots, k.
+\end{equation}
+Then $V = \sum_{j=1}^k A_j^2 = \diag(1, k^{-1}, \dots, k^{-1})$, so $\Tr(V^{p/2}) = 1 + k^{1 - p/2} \to 1$ as $k \to \infty$ (since $p > 2$).
+For any vector $v = k^{-1/2}(\xi_1, \dots, \xi_k)^T \in \R^k$, the sum $S = \sum_{j=1}^k \xi_j A_j = e_1 \tilde{v}^* + \tilde{v} e_1^*$ (with $\tilde{v} = (0, v^T)^T$) satisfies $S^3 = \|v\|_2^2 S$, so its spectrum is $\{\|v\|_2, -\|v\|_2, 0, \dots, 0\}$ and $\Tr|S|^p = 2\|v\|_2^p$.
+\begin{itemize}
+\item For Rademacher $\varepsilon_j$, $\|v\|_2^2 = 1$ deterministically, so $\E\,\Tr|S|^p = 2$ and $\E\,\Tr|S|^p / \Tr(V^{p/2}) = 2 / (1 + k^{1 - p/2}) \to 2$.
+\item For real Gaussian $g_j$, $k\|v\|_2^2 \sim \chi_k^2$, so
+\[
+\E\,\Tr|S|^p = 2\,\E\big[(\chi_k^2 / k)^{p/2}\big]
+= 2\left(\frac{2}{k}\right)^{p/2} \frac{\Gamma((k+p)/2)}{\Gamma(k/2)}
+\xrightarrow{k \to \infty} 2
+\]
+by Stirling's formula (or by the law of large numbers and uniform integrability of $(\chi_k^2/k)^{p/2}$).
+\end{itemize}
+Since $R = C = V$ for $X_j = A_j$, the arrowhead sequence simultaneously yields $(C_{p,\xi}^{\mathrm{Herm}})^p \ge 2$, $(M_{p,\xi}^{\mathrm{NC}})^p \ge 2$, and $(K_{p,\xi}^{\mathrm{NC}})^p \ge 2 / (2 \cdot 1) = 1$ for every $p > 2$ (the $1 \times k$ row $X_j = k^{-1/2} e_1 e_j^*$ also yields $(K_{p,\xi}^{\mathrm{NC}})^p \ge 1$).
+This completes the proof.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:complex-24}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:complex-24}]
+Let $p \in (2, 4]$, $s := (p - 2)/2 \in (0, 1]$, and $X_1, \dots, X_n \in M_{d_1 \times d_2}(\C)$.
+For any $W_0 \in M_{d_1 \times d_2}(\C)$ with SVD $W_0 = U\Sigma V^*$ (padded singular values $\sigma_j, \tau_k$ as in Lemma~\ref{lem:svd-lap}) and any $X \in M_{d_1 \times d_2}(\C)$, Lemma~\ref{lem:svd-lap} and Lemma~\ref{lem:scalar-dd}(3) applied to $u = \sigma_j^2$, $v = \tau_k^2$ give
+\begin{align}
+\Delta_{(u,v)}\Big|_{(0,0)} \psi_p\big(W_0 + (u + iv) X\big)
+&= 2p \sum_{j=1}^{d_1} \sum_{k=1}^{d_2} \frac{\sigma_j^p - \tau_k^p}{\sigma_j^2 - \tau_k^2}\,|(U^* X V)_{jk}|^2 \nonumber\\
+&\le 2p \sum_{j=1}^{d_1} \sum_{k=1}^{d_2} \big(\sigma_j^{p-2} + \tau_k^{p-2}\big)\,|(U^* X V)_{jk}|^2 \nonumber\\
+&= 2p\Big(\Tr\big((W_0 W_0^*)^s X X^*\big) + \Tr\big((W_0^* W_0)^s X^* X\big)\Big). \label{eq:lap-complex-24}
+\end{align}
+Here the final equality uses $\sum_{k=1}^{d_2} |(U^* X V)_{jk}|^2 = (U^* X X^* U)_{jj}$ and $\sum_{j=1}^{d_1} |(U^* X V)_{jk}|^2 = (V^* X^* X V)_{kk}$.
+
+\emph{Case 1: Complex Gaussian.} Write $g_i^{\C} = (a_i + i b_i)/\sqrt{2}$ with $a_i, b_i \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1)$, and set $W := \sum_{i=1}^n g_i^{\C} X_i$.
+By Euler homogeneity of $\psi_p$ of degree $p$ in the $2n$ real variables $(a_i, b_i)$ and Gaussian integration by parts in each real variable (justified by $C^2$ regularity and polynomial growth as in Theorem~\ref{thm:real-23}),
+\[
+p\,\E\,\psi_p(W)
+= \sum_{i=1}^n \E\big[a_i \partial_{a_i} \psi_p(W) + b_i \partial_{b_i} \psi_p(W)\big]
+= \sum_{i=1}^n \frac{1}{2}\,\E\Big[\Delta_{(u,v)}\Big|_{(0,0)} \psi_p\big(W + (u + iv) X_i\big)\Big].
+\]
+(Note that scaling $X_i$ by $1/\sqrt{2}$ yields the factor $1/2$ in the Laplacian.)
+Inserting \eqref{eq:lap-complex-24} and dividing by $p$ gives
+\begin{align*}
+\E\,\Tr|W|^p
+&\le \sum_{i=1}^n \Big(\Tr\big(\E[(W W^*)^s]\, X_i X_i^*\big) + \Tr\big(\E[(W^* W)^s]\, X_i^* X_i\big)\Big) \\
+&= \Tr\big(\E[(W W^*)^s]\, R\big) + \Tr\big(\E[(W^* W)^s]\, C\big).
+\end{align*}
+Since $\E[W W^*] = R$, $\E[W^* W] = C$, and $s = (p - 2)/2 \in (0, 1]$, Lemma~\ref{lem:lh} gives $\E[(W W^*)^s] \preceq R^s$ and $\E[(W^* W)^s] \preceq C^s$, hence
+\[
+\E\,\Tr|W|^p \le \Tr(R^{p/2}) + \Tr(C^{p/2}).
+\]
+
+\emph{Case 2: Steinhaus (2D Divergence Theorem on the unit disk).}
+Let $W := \sum_{i=1}^n e^{i\theta_i} X_i$ and $W^{(i)} := W - e^{i\theta_i} X_i$, and define $g_i(u, v) := \psi_p(W^{(i)} + (u + iv) X_i) \in C^2(\R^2)$.
+By Euler homogeneity of $\psi_p$ of degree $p$ over $\R$,
+\[
+p\,\psi_p(W) = \sum_{i=1}^n D\psi_p(W)[e^{i\theta_i} X_i]
+= \sum_{i=1}^n \left.\frac{\partial}{\partial r}\right|_{r=1} g_i(r\cos\theta_i, r\sin\theta_i)
+= \sum_{i=1}^n \nabla g_i(\cos\theta_i, \sin\theta_i) \cdot \mathbf{n}(\theta_i),
+\]
+where $\mathbf{n}(\theta) = (\cos\theta, \sin\theta)$ is the outward unit normal on $\partial \D$.
+Conditioning on $W^{(i)}$ and applying the two-dimensional Divergence Theorem to the $C^2$ function $g_i$ on the closed unit disk $\D = \{u^2 + v^2 \le 1\}$ gives
+\[
+\E_{\theta_i}\big[D\psi_p(W)[e^{i\theta_i} X_i]\big]
+= \frac{1}{2\pi} \int_{\partial \D} \nabla g_i \cdot \mathbf{n}\,ds
+= \frac{1}{2\pi} \iint_{\D} \Delta g_i(u, v)\,du\,dv.
+\]
+Taking full expectation over $\{\theta_j : j \ne i\}$, summing over $i = 1, \dots, n$, and applying \eqref{eq:lap-complex-24} at $W_0 = W^{(i)} + (u + iv) X_i$ yields
+\[
+p\,\E\,\Tr|W|^p
+\le \sum_{i=1}^n \frac{2p}{2\pi} \iint_{\D} \Big(\Tr\big(\E[(W_0 W_0^*)^s]\, X_i X_i^*\big) + \Tr\big(\E[(W_0^* W_0)^s]\, X_i^* X_i\big)\Big)\,du\,dv.
+\]
+For every $(u, v) \in \D$, we have $u^2 + v^2 \le 1$, and independence of $e^{i\theta_j}$ ($j \ne i$) with mean $0$ gives
+\[
+\E[W_0 W_0^*] = \sum_{j \ne i} X_j X_j^* + (u^2 + v^2) X_i X_i^* = R - (1 - u^2 - v^2) X_i X_i^* \preceq R,
+\]
+and similarly $\E[W_0^* W_0] = C - (1 - u^2 - v^2) X_i^* X_i \preceq C$.
+By Lemma~\ref{lem:lh} (concavity and monotonicity for $s \in (0, 1]$), $\E[(W_0 W_0^*)^s] \preceq R^s$ and $\E[(W_0^* W_0)^s] \preceq C^s$ pointwise on $\D$.
+Since $\Area(\D) = \pi$, integrating over $\D$ multiplies by $\pi$, which cancels $\frac{2p}{2\pi}$ to leave $p$:
+\[
+p\,\E\,\Tr|W|^p \le p \sum_{i=1}^n \Big(\Tr(R^s X_i X_i^*) + \Tr(C^s X_i^* X_i)\Big) = p\big(\Tr(R^{p/2}) + \Tr(C^{p/2})\big).
+\]
+Dividing by $p$ gives $\E\,\Tr|W|^p \le \Tr(R^{p/2}) + \Tr(C^{p/2})$, hence $K_{p,\xi}^{\mathrm{NC}} \le 1$, $M_{p,\xi}^{\mathrm{NC}} \le 2^{1/p}$, and $C_{p,\xi}^{\mathrm{Herm}} \le 2^{1/p}$ (since $R = C = V$ for $X_i = A_i \in \Herm_d$).
+
+\emph{Sharpness on $(2, 4]$.} Apply the Hermitian arrowhead \eqref{eq:arrowhead}: for $w = k^{-1/2}(\xi_1, \dots, \xi_k)^T \in \C^k$, $W = \sum_{j=1}^k \xi_j A_j = \left(\begin{smallmatrix} 0 & w^T \\ w & 0 \end{smallmatrix}\right)$ satisfies
+\[
+W^* W = \begin{pmatrix} \|w\|_2^2 & 0 \\ 0 & \bar{w} w^T \end{pmatrix},
+\]
+whose nonzero eigenvalues are $\|w\|_2^2$ with multiplicity $2$ (as $\bar{w} w^T$ has rank $1$ and trace $\|w\|_2^2$).
+Hence $\Tr|W|^p = 2\|w\|_2^p$. For Steinhaus variables, $\|w\|_2^2 = 1$ deterministically so $\E\,\Tr|W|^p = 2$; for complex Gaussians, $2k\|w\|_2^2 \sim \chi_{2k}^2$ so $\E\,\Tr|W|^p = 2 k^{-p/2}\Gamma(k+p/2)/\Gamma(k) \to 2$.
+Meanwhile $\Tr(R^{p/2}) = \Tr(C^{p/2}) = 1 + k^{1-p/2} \to 1$, proving $K_{p,\xi}^{\mathrm{NC}} = 1$ and $C_{p,\xi}^{\mathrm{Herm}} = M_{p,\xi}^{\mathrm{NC}} = 2^{1/p}$.
+
+\emph{Part (2): Exact identities at $p = 4$.} Expand $\Tr((W W^*)^2) = \sum_{i,j,k,\ell} \xi_i \bar{\xi}_j \xi_k \bar{\xi}_\ell \Tr(X_i X_j^* X_k X_\ell^*)$.
+For complex Gaussians, Wick's formula gives $\E[\xi_i \bar{\xi}_j \xi_k \bar{\xi}_\ell] = \delta_{ij}\delta_{k\ell} + \delta_{i\ell}\delta_{jk}$, yielding $\Tr(R^2) + \Tr(C^2)$ identically;
+for Steinhaus variables, $\E[z_i \bar{z}_j z_k \bar{z}_\ell] = \delta_{ij}\delta_{k\ell} + \delta_{i\ell}\delta_{jk} - \delta_{ij}\delta_{jk}\delta_{k\ell}$, subtracting $\sum_{i=1}^n \Tr((X_i X_i^*)^2)$.
+
+\emph{Part (3): Sharp phase transition above $p = 4$.} For $1 \times 1$ scalar $X_1 = 1$, $R = C = 1$ and $|g_1^{\C}|^2 \sim \mathrm{Exp}(1)$, so $\E|g_1^{\C}|^p = \Gamma(1 + p/2)$.
+Since $\Gamma(3) = 2$ and $t \mapsto \Gamma(t)$ is strictly increasing on $[3, \infty)$, we have $(K_{p,\mathrm{CGauss}}^{\mathrm{NC}})^p \ge \Gamma(1+p/2)/2 > 1$ for every $p > 4$.
+For Steinhaus variables, taking $n = M$ scalar copies $X_1 = \dots = X_M = M^{-1/2} \in M_{1 \times 1}(\C)$ keeps $R = C = 1$ fixed, while $M^{-1/2}\sum_{r=1}^M z_r \xrightarrow{d} g^{\C}$ by the Central Limit Theorem with uniformly bounded $L^{p+1}$ norms (by the scalar Khintchine inequality). Hence $\lim_{M \to \infty} \E|M^{-1/2}\sum_{r=1}^M z_r|^p = \E|g^{\C}|^p = \Gamma(1+p/2)$, giving $(K_{p,\mathrm{Steinhaus}}^{\mathrm{NC}})^p \ge \Gamma(1+p/2)/2 > 1$ for every $p > 4$.
+\end{proof}
+
+\begin{remark}[Simultaneous Geometric Termination at $p = 4$]
+Notice why $p = 4$ is the natural barrier for the complex Laplacian-concavity method: both the scalar divided-difference bound $\frac{u^{p/2} - v^{p/2}}{u - v} \le u^{p/2 - 1} + v^{p/2 - 1}$ and the L\"owner-Heinz operator concavity of $Z \mapsto Z^{(p-2)/2}$ hold precisely up to $p = 4$ and fail strictly beyond $p = 4$.
+\end{remark}
+
+\section{Exact Sharp Dual Noncommutative Khintchine Constants}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual}]
+Fix $d_1, d_2, n \ge 1$ and $p > 2$, $q = p/(p-1) \in (1, 2)$.
+Equip $\mathcal{X} := M_{d_1 \times d_2}(\C)^n$ with the Hilbert-Schmidt inner product $\langle X, W \rangle := \sum_{i=1}^n \Tr(X_i^* W_i)$.
+Define the block maps $\rho(X) := [X_1 \;\cdots\; X_n] \in M_{d_1 \times n d_2}(\C)$ and $\gamma(X) := [X_1^* \;\cdots\; X_n^*]^* \in M_{n d_1 \times d_2}(\C)$, and the linear injection
+\[
+J : \mathcal{X} \longrightarrow S_p(M_{d_1 \times n d_2}(\C)) \oplus_p S_p(M_{n d_1 \times d_2}(\C)),
+\qquad J(X) := (\rho(X), \gamma(X)).
+\]
+Since $\rho(X)\rho(X)^* = R_X$ and $\gamma(X)^*\gamma(X) = C_X$, the norm induced by $J$ is
+\[
+\|X\|_{\mathcal{R}_p \cap_p \mathcal{C}_p}
+:= \|J(X)\|_{S_p \oplus_p S_p}
+= \big(\Tr(R_X^{p/2}) + \Tr(C_X^{p/2})\big)^{1/p}.
+\]
+The dual of $S_p \oplus_p S_p$ under the trace pairing is isometrically $S_q \oplus_q S_q$.
+By the Hahn-Banach theorem (isometric quotient duality for subspaces of finite-dimensional normed spaces), the dual norm of $\|\cdot\|_{\mathcal{R}_p \cap_p \mathcal{C}_p}$ on $\mathcal{X}$ is
+\[
+\|W\|_{(\mathcal{R}_p \cap_p \mathcal{C}_p)^*}
+= \inf\Big\{\big(\|\tilde{Y}\|_{S_q}^q + \|\tilde{Z}\|_{S_q}^q\big)^{1/q} : J^*(\tilde{Y}, \tilde{Z}) = W\Big\}.
+\]
+Writing $\tilde{Y} = [Y_1 \;\cdots\; Y_n]$ and $\tilde{Z} = [Z_1^* \;\cdots\; Z_n^*]^*$ with $Y_i, Z_i \in M_{d_1 \times d_2}(\C)$, we have
+\[
+\langle J(X), (\tilde{Y}, \tilde{Z}) \rangle
+= \Tr(\rho(X)^* \tilde{Y}) + \Tr(\gamma(X)^* \tilde{Z})
+= \sum_{i=1}^n \Tr\big(X_i^*(Y_i + Z_i)\big),
+\]
+so $J^*(\tilde{Y}, \tilde{Z}) = W$ if and only if $Y_i + Z_i = W_i$ for all $i = 1, \dots, n$.
+Therefore, isometrically,
+\[
+\|W\|_{(\mathcal{R}_p \cap_p \mathcal{C}_p)^*}
+= \|W\|_{\mathcal{R}_q +_q \mathcal{C}_q}
+:= \inf_{W_i = Y_i + Z_i}\left(\Tr\!\left(\sum_{i=1}^n Y_i Y_i^*\right)^{q/2} + \Tr\!\left(\sum_{i=1}^n Z_i^* Z_i\right)^{q/2}\right)^{1/q}.
+\]
+
+Now let $\xi$ be any of the four ensembles (so $\E[\bar{\xi}_i \xi_j] = \delta_{ij}$).
+For all $X, W \in \mathcal{X}$, H\"older's inequality in $L_p(\Omega; S_p)$ and $L_q(\Omega; S_q)$ gives
+\begin{align*}
+|\langle X, W \rangle|
+&= \left|\E\,\Tr\!\left[\left(\sum_{i=1}^n \xi_i X_i\right)^* \left(\sum_{j=1}^n \xi_j W_j\right)\right]\right| \\
+&\le \left(\E\,\Tr\left|\sum_{i=1}^n \xi_i X_i\right|^p\right)^{1/p} \left(\E\,\Tr\left|\sum_{i=1}^n \xi_i W_i\right|^q\right)^{1/q} \\
+&\le K_{p,\xi}^{\mathrm{NC}}\,\|X\|_{\mathcal{R}_p \cap_p \mathcal{C}_p} \left(\E\,\Tr\left|\sum_{i=1}^n \xi_i W_i\right|^q\right)^{1/q}.
+\end{align*}
+Taking the supremum over $\|X\|_{\mathcal{R}_p \cap_p \mathcal{C}_p} \le 1$ yields
+\begin{equation}\label{eq:dual-general}
+\|W\|_{\mathcal{R}_q +_q \mathcal{C}_q} \le K_{p,\xi}^{\mathrm{NC}} \left(\E\,\Tr\left|\sum_{i=1}^n \xi_i W_i\right|^q\right)^{1/q},
+\qquad\text{i.e.,}\qquad
+L_{q,\xi}^{\mathrm{NC}} \le K_{p,\xi}^{\mathrm{NC}}.
+\end{equation}
+By Theorem~\ref{thm:real-23}, $K_{p,\xi}^{\mathrm{NC}} = 1$ for $p \in (2, 3]$ ($q \in [3/2, 2)$) when $\xi \in \{\mathrm{Gauss}, \mathrm{Rad}\}$.
+By Theorem~\ref{thm:complex-24}, $K_{p,\xi}^{\mathrm{NC}} = 1$ for $p \in (2, 4]$ ($q \in [4/3, 2)$) when $\xi \in \{\mathrm{CGauss}, \mathrm{Steinhaus}\}$.
+Thus $L_{q,\xi}^{\mathrm{NC}} \le 1$ in both regimes.
+
+\emph{Sharpness of $L_{q,\xi}^{\mathrm{NC}} = 1$ for all $q \in (1, 2)$.}
+Consider the $1 \times k$ row family $W_j := k^{-1/2} e_1 e_j^* \in M_{1 \times k}(\C)$ ($j = 1, \dots, k$).
+Then $\sum_{j=1}^k \xi_j W_j$ has a single nonzero singular value $(k^{-1}\sum_{j=1}^k |\xi_j|^2)^{1/2}$, so $\E\,\Tr|\sum \xi_j W_j|^q = 1$ for Rademacher and Steinhaus, and $\E\,\Tr|\sum \xi_j W_j|^q \to 1$ as $k \to \infty$ for real and complex Gaussians.
+On the other hand, pairing $W$ with itself gives $1 = \langle W, W \rangle \le \|W\|_{\mathcal{R}_p \cap_p \mathcal{C}_p} \|W\|_{\mathcal{R}_q +_q \mathcal{C}_q}$.
+Since $\|W\|_{\mathcal{R}_p \cap_p \mathcal{C}_p}^p = 1 + k^{1 - p/2}$, we obtain
+\[
+\|W\|_{\mathcal{R}_q +_q \mathcal{C}_q}^q \ge (1 + k^{1 - p/2})^{-q/p} = (1 + k^{1 - p/2})^{-(q - 1)} \xrightarrow{k \to \infty} 1.
+\]
+Hence $L_{q,\xi}^{\mathrm{NC}} \ge 1$ for all $q \in (1, 2)$, proving parts (1) and (2).
+
+\emph{Hermitian specialization (part 3).} Let $A_1, \dots, A_n \in \Herm_d$ and let $A_i = Y_i + Z_i$ be any decomposition.
+Set $B_i := \frac{1}{2}(Y_i + Z_i^*)$, so $B_i + B_i^* = \frac{1}{2}(Y_i + Z_i + Y_i^* + Z_i^*) = A_i$.
+Since $\|\cdot\|_{\mathcal{R}_q}$ is a norm and $t \mapsto t^q$ is convex on $[0, \infty)$,
+\[
+\|B\|_{\mathcal{R}_q}^q
+= \left\|\frac{1}{2} Y + \frac{1}{2} Z^*\right\|_{\mathcal{R}_q}^q
+\le \frac{1}{2}\|Y\|_{\mathcal{R}_q}^q + \frac{1}{2}\|Z^*\|_{\mathcal{R}_q}^q
+= \frac{1}{2}\big(\|Y\|_{\mathcal{R}_q}^q + \|Z\|_{\mathcal{C}_q}^q\big).
+\]
+Taking the infimum over decompositions gives
+\[
+\inf_{A_i = B_i + B_i^*} \Tr\!\left(\sum_{i=1}^n B_i B_i^*\right)^{q/2}
+\le \frac{1}{2}\|A\|_{\mathcal{R}_q +_q \mathcal{C}_q}^q
+\le \frac{1}{2}\,\E\,\Tr\!\left|\sum_{i=1}^n \xi_i A_i\right|^q.
+\]
+To check sharpness of $1/2$, take the Hermitian arrowhead $A_j$ in \eqref{eq:arrowhead}.
+For any decomposition $A_j = B_j + B_j^*$, setting $Y_j = B_j$ and $Z_j = B_j^*$ gives $\|Y\|_{\mathcal{R}_q}^q + \|Z\|_{\mathcal{C}_q}^q = 2\,\Tr((\sum B_j B_j^*)^{q/2})$.
+Pairing $A$ with itself gives $2 = \langle A, A \rangle \le [2(1 + k^{1 - p/2})]^{1/p} [2\,\Tr((\sum B_j B_j^*)^{q/2})]^{1/q}$, so $\Tr((\sum B_j B_j^*)^{q/2}) \ge (1 + k^{1 - p/2})^{-(q - 1)} \to 1$, while $\frac{1}{2}\E\,\Tr|\sum \xi_j A_j|^q \to 1$.
+
+\emph{Scalar failure thresholds (part 4).} For $1 \times 1$ scalar $W_1 = 1$, convexity of $|y|^q$ gives
+\[
+\inf_{y + z = 1} \big(|y|^q + |z|^q\big) = 2 \cdot 2^{-q} = 2^{1 - q}.
+\]
+Hence $(L_{q,\xi}^{\mathrm{NC}})^q \ge 2^{1 - q} / \E|\xi_1|^q$.
+For real Gaussians, $q \mapsto \log(\E|g|^q / 2^{1-q}) = \frac{3q - 2}{2}\log 2 + \log\Gamma((q+1)/2) - \frac{1}{2}\log\pi$ is strictly increasing on $[1, 2]$ (as its derivative is $\frac{3}{2}\log 2 + \frac{1}{2}\psi((q+1)/2) \ge \frac{3}{2}\log 2 - \frac{1}{2}\gamma_{\mathrm{E}} > 0$), negative at $q = 1$ (value $\log\sqrt{2/\pi}$), and positive at $q = 2$ (value $\log 2$).
+Similarly, for complex Gaussians, $q \mapsto \log(\Gamma(1+q/2) / 2^{1-q})$ is strictly increasing on $[1, 2]$ (derivative $\log 2 + \frac{1}{2}\psi(1+q/2) > 0$), negative at $q = 1$ ($\log(\sqrt{\pi}/2)$), and positive at $q = 2$ ($\log 2$).
+By the Intermediate Value Theorem (certified in Section~\ref{sec:verify}), unique roots $q_*^{\R} \in [1.280426381921423, 1.280426381921424]$ and $q_*^{\C} \in [1.165395687940325, 1.165395687940326]$ separate the regimes where $2^{1-q} > \E|\xi_1|^q$.
+\end{proof}
+
+\section{Jump Discontinuity, Refutation of Buchholz's Constant, and \texorpdfstring{$2 \times 2$}{2x2} Curvature}
+
+\begin{proof}[Proof of Theorem~\ref{thm:discontinuity}]
+\emph{Part (1).} At $p = 2$, orthogonality $\E[\bar{\xi}_i \xi_j] = \delta_{ij}$ implies $\E\,\Tr|\sum \xi_i A_i|^2 = \Tr(V)$ and $\E\,\Tr|\sum \xi_i X_i|^2 = \Tr(R) = \frac{1}{2}(\Tr(R) + \Tr(C))$ identically, so $C_{2,\xi}^{\mathrm{Herm}} = 1$ and $K_{2,\xi}^{\mathrm{NC}} = 2^{-1/2}$.
+For the dual at $q = 2$, every decomposition $W_i = Y_i + Z_i$ satisfies $\|Y\|_{\mathcal{R}_2}^2 + \|Z\|_{\mathcal{C}_2}^2 = \sum_i (\|Y_i\|_{S_2}^2 + \|Z_i\|_{S_2}^2) \ge \frac{1}{2}\sum_i \|W_i\|_{S_2}^2 = \frac{1}{2}\E\,\Tr|\sum \xi_i W_i|^2$ with equality at $Y_i = Z_i = W_i/2$, so $L_{2,\xi}^{\mathrm{NC}} = 2^{-1/2}$.
+The right and left limits follow directly from Theorems~\ref{thm:real-23}, \ref{thm:complex-24}, and \ref{thm:dual}.
+Conceptually, this jump discontinuity reflects the fact that the intersection space $\mathcal{R}_p \cap_p \mathcal{C}_p$ fails to interpolate isometrically with constant $1$ between $p = 2$ and $p > 2$.
+
+\emph{Part (2).} Let $F_{\R}(p) := \E|g|^p - 2 = 2^{p/2}\Gamma((p+1)/2)/\sqrt{\pi} - 2$.
+For $p \ge 2$, $\frac{d}{dp}\log\E|g|^p = \frac{1}{2}(\log 2 + \psi((p+1)/2)) \ge \frac{1}{2}(\log 2 + \psi(3/2)) = 1 - \frac{1}{2}(\gamma_{\mathrm{E}} + \log 2) > 0$, so $F_{\R}$ is strictly increasing on $[2, \infty)$ with $F_{\R}(2) = -1 < 0 < 1 = F_{\R}(4)$.
+Thus $F_{\R}$ has a unique root $p_*^{\R} \in (2, 4)$, certified to lie in $[3.384155107148702, 3.384155107148703]$ in Section~\ref{sec:verify}.
+By the arrowhead lower bound in Theorem~\ref{thm:real-23}, $(C_{p,\xi}^{\mathrm{Herm}})^p \ge 2 > \E|g|^p$ for every $p \in (2, p_*^{\R})$.
+
+At $p = 3$, $\E|g|^3 = \sqrt{8/\pi}$ and the asymptotic excess is $2 / \E|g|^3 = \sqrt{\pi/2}$.
+For the arrowhead \eqref{eq:arrowhead} of dimension $d = k + 1$:
+\begin{itemize}
+\item \textbf{Real Gaussian, $k = 7$ ($d = 8$):} Using $\Gamma(5) = 24$ and $\Gamma(7/2) = \frac{15}{8}\sqrt{\pi}$,
+\[
+\E\big[(\chi_7^2/7)^{3/2}\big]
+= \left(\frac{2}{7}\right)^{3/2} \frac{24}{\frac{15}{8}\sqrt{\pi}}
+= \frac{128\sqrt{2}}{35\sqrt{7\pi}}.
+\]
+Dividing $2\,\E[(\chi_7^2/7)^{3/2}] / (1 + 7^{-1/2})$ by $\E|g|^3 = 2\sqrt{2/\pi}$ cancels both $\sqrt{2}$ and $\sqrt{\pi}$ identically, yielding
+\[
+\frac{\E\,\Tr|X|^3}{\E|g|^3\,\Tr(V^{3/2})}
+= \frac{128}{35(\sqrt{7} + 1)} > 1
+\;\iff\;
+93 > 35\sqrt{7}
+\;\iff\;
+93^2 = 8649 > 8575 = 7 \cdot 35^2,
+\]
+with exact integer margin $74$. At $k = 6$ ($d = 7$), the ratio is $0.996123\dots < 1$, so $d = 8$ is minimal for the arrowhead family.
+\item \textbf{Rademacher, $k = 16$ ($d = 17$):} $\Tr(V^{3/2}) = 1 + 16^{-1/2} = 5/4$, so
+\[
+\frac{\E\,\Tr|S|^3}{\Tr(V^{3/2})} = \frac{2}{5/4} = \frac{8}{5} > \sqrt{\frac{8}{\pi}}
+\;\iff\;
+\frac{64}{25} > \frac{8}{\pi}
+\;\iff\;
+\pi > \frac{25}{8} = 3.125.
+\]
+At $k = 15$ ($d = 16$), $2/(1 + 15^{-1/2}) = 1.58957\dots < \sqrt{8/\pi} = 1.59576\dots$, so $d = 17$ is minimal.
+\end{itemize}
+
+\emph{Part (3): Exact $2 \times 2$ curvature.}
+Let $X(\varepsilon) = g_1 \diag(1, 0) + \varepsilon g_2 \sigma_x = \left(\begin{smallmatrix} g_1 & \varepsilon g_2 \\ \varepsilon g_2 & 0 \end{smallmatrix}\right)$.
+Its eigenvalues are $\lambda_{\pm}(\varepsilon) = \frac{1}{2}(g_1 \pm \sqrt{g_1^2 + 4\varepsilon^2 g_2^2})$, which have opposite signs, so their moduli are $\frac{1}{2}(\sqrt{g_1^2 + 4\varepsilon^2 g_2^2} \pm |g_1|)$.
+Passing to polar coordinates $g_1 = r\cos\theta$, $g_2 = r\sin\theta$ (with $r^2 \sim \chi_2^2$ independent of $\theta \sim \mathrm{Unif}[0, 2\pi)$) and using symmetry across quadrants gives
+\[
+\E\,\Tr|X(\varepsilon)|^p
+= \E[r^p] \cdot \frac{2}{\pi} \int_0^{\pi/2} \big(h_+(\theta, \varepsilon)^p + h_-(\theta, \varepsilon)^p\big)\,d\theta,
+\]
+where
+\[
+h_{\pm}(\theta, \varepsilon) := \frac{\sqrt{\cos^2\theta + 4\varepsilon^2 \sin^2\theta} \pm \cos\theta}{2}.
+\]
+Evaluating at $\varepsilon = 0$ gives $\E[|g|^p] = \E[r^p] \cdot \frac{2}{\pi} I_p$, where $I_p := \int_0^{\pi/2} \cos^p\theta\,d\theta$. Hence
+\begin{equation}\label{eq:2x2-ratio}
+R_{2 \times 2}(p, \varepsilon)
+:= \frac{\E\,\Tr|X(\varepsilon)|^p}{\E[|g|^p]\,\Tr((A_1^2 + A_2^2)^{p/2})}
+= \frac{\int_0^{\pi/2} \big(h_+(\theta, \varepsilon)^p + h_-(\theta, \varepsilon)^p\big)\,d\theta}{\big((1 + \varepsilon^2)^{p/2} + \varepsilon^p\big)\, I_p}.
+\end{equation}
+We expand the numerator as $\varepsilon \to 0^+$ (with $0 < \varepsilon \le 1$ and fixed $p > 2$).
+First, rationalize $h_-(\theta, \varepsilon) = \frac{2\varepsilon^2 \sin^2\theta}{\sqrt{\cos^2\theta + 4\varepsilon^2 \sin^2\theta} + \cos\theta} \le \min\big(\varepsilon,\, \frac{\varepsilon^2}{\cos\theta}\big)$.
+Substituting $u = \pi/2 - \theta$ (so $\cos\theta = \sin u \ge \frac{2}{\pi} u$) and splitting $[0, \pi/2]$ at $u = \varepsilon$:
+\[
+\int_0^{\pi/2} h_-(\theta, \varepsilon)^p\,d\theta
+\le \int_0^\varepsilon \varepsilon^p\,du + \int_\varepsilon^{\pi/2} \left(\frac{\pi \varepsilon^2}{2u}\right)^p du
+\le \varepsilon^{p+1}\left(1 + \frac{(\pi/2)^p}{p - 1}\right)
+= O(\varepsilon^{p+1}) = o(\varepsilon^2).
+\]
+Second, write $h_+(\theta, \varepsilon) = \cos\theta + \delta(\theta, \varepsilon)$ with $\delta = h_- \ge 0$.
+By the Mean Value Theorem on $t \mapsto t^p$,
+\[
+0 \le \frac{h_+(\theta, \varepsilon)^p - \cos^p\theta}{\varepsilon^2} \le p\,h_+(\theta, \varepsilon)^{p-1}\,\frac{\delta(\theta, \varepsilon)}{\varepsilon^2}.
+\]
+We verify uniform boundedness on $(0, \pi/2) \times (0, 1]$:
+\begin{itemize}
+\item If $\cos\theta \ge 2\varepsilon$, then $h_+ \le 2\cos\theta$ and $\delta \le \varepsilon^2/\cos\theta$, so $h_+^{p-1}\delta/\varepsilon^2 \le 2^{p-1}(\cos\theta)^{p-2} \le 2^{p-1}$ (using $p > 2$).
+\item If $\cos\theta < 2\varepsilon$, then $h_+ \le \frac{\sqrt{8}\varepsilon + 2\varepsilon}{2} < 3\varepsilon$ and $\delta \le \varepsilon$, so $h_+^{p-1}\delta/\varepsilon^2 \le 3^{p-1}\varepsilon^{p-2} \le 3^{p-1}$ (using $p > 2$ and $\varepsilon \le 1$).
+\end{itemize}
+Hence the difference quotient is uniformly bounded by $p \cdot 3^{p-1}$ on $(0, \pi/2)$.
+For each fixed $\theta \in (0, \pi/2)$, $\delta(\theta, \varepsilon)/\varepsilon^2 \to \sin^2\theta / \cos\theta$ as $\varepsilon \to 0^+$, so by the Bounded Convergence Theorem,
+\[
+\lim_{\varepsilon \to 0^+} \frac{1}{\varepsilon^2} \int_0^{\pi/2} \big(h_+(\theta, \varepsilon)^p - \cos^p\theta\big)\,d\theta
+= p \int_0^{\pi/2} (\cos\theta)^{p-2} \sin^2\theta\,d\theta
+= p(I_{p-2} - I_p).
+\]
+Integration by parts (Wallis reduction) gives $I_p = \frac{p - 1}{p} I_{p-2}$, so $I_{p-2} - I_p = \frac{1}{p - 1} I_p$, and therefore
+\[
+\frac{\E\,\Tr|X(\varepsilon)|^p}{\E[|g|^p]} = 1 + \frac{p}{p - 1}\varepsilon^2 + o(\varepsilon^2).
+\]
+Meanwhile, since $p > 2$, $\Tr((A_1^2 + A_2^2)^{p/2}) = (1 + \varepsilon^2)^{p/2} + \varepsilon^p = 1 + \frac{p}{2}\varepsilon^2 + o(\varepsilon^2)$.
+Taking the quotient gives
+\[
+\lim_{\varepsilon \to 0^+} \frac{R_{2 \times 2}(p, \varepsilon) - 1}{\varepsilon^2}
+= \frac{p}{p - 1} - \frac{p}{2}
+= \frac{p(3 - p)}{2(p - 1)}.
+\]
+Finally, for $0 < \varepsilon < 1/2$, $\cos^2\theta + 4\varepsilon^2\sin^2\theta = 4\varepsilon^2 + (1 - 4\varepsilon^2)\cos^2\theta$ is strictly decreasing on $[0, \pi/2]$; hence $h_+(\cdot, \varepsilon)$ is strictly decreasing and $h_-(\cdot, \varepsilon)$ is strictly increasing on $[0, \pi/2]$.
+Evaluating the resulting exact monotone Riemann sums for \eqref{eq:2x2-ratio} at $p = 5/2$, $\varepsilon = 1/10$ in certified FLINT/Arb arithmetic (Section~\ref{sec:verify}, Certificate C5) proves $1.0010639 < R_{2 \times 2}(5/2, 1/10) < 1.0012791$.
+\end{proof}
+
+\section{Sharp-Endpoint Bound on \texorpdfstring{$[3, 4]$}{[3, 4]} and Open Conjecture}
+
+\begin{proof}[Proof of Theorem~\ref{thm:real-34}]
+Let $p \in [3, 4]$ and $s := (p - 2)/2 \in [1/2, 1]$.
+By Lemma~\ref{lem:dk} and Lemma~\ref{lem:scalar-dd}(2), for every $H = U\Lambda U^* \in \Herm_d$ and $A \in \Herm_d$,
+\[
+D^2\Phi_p(H)[A, A]
+\le \frac{p(p - 1)}{2} \sum_{j,k=1}^d \big(|\lambda_j|^{p-2} + |\lambda_k|^{p-2}\big)\,|(U^* A U)_{jk}|^2
+= p(p - 1)\,\Tr\big((H^2)^s A^2\big).
+\]
+Repeating verbatim the Gaussian Stein and Rademacher Fundamental Theorem of Calculus arguments from Theorem~\ref{thm:real-23} (replacing the coefficient $2p$ by $p(p - 1)$ and still using L\"owner-Heinz concavity and monotonicity from Lemma~\ref{lem:lh} because $s \in [1/2, 1] \subset (0, 1]$) immediately yields
+\[
+\E\,\Tr\!\left|\sum_{i=1}^n \xi_i A_i\right|^p \le (p - 1)\,\Tr(V^{p/2}).
+\]
+At $p = 4$, this recovers Buchholz's exact inequality $\E\,\Tr|\sum g_i A_i|^4 \le 3\,\Tr(V^2)$ (and its Rademacher counterpart) in five lines; sharpness of $3$ at $p = 4$ holds for real Gaussians at $n = d = 1$ ($\E|g|^4 = 3$) and for Rademachers via $1 \times 1$ scalars $A_1 = \dots = A_M = M^{-1/2}$ ($\E|M^{-1/2}\sum_{r=1}^M \varepsilon_r|^4 = 3 - 2/M \to 3$).
+Hermitian dilation gives $(K_{p,\xi}^{\mathrm{NC}})^p \le (p - 1)/2$.
+For $p \in (3, 4]$, $p - 1 > 2 > 1$ and $p/2 > 1$, so $(p - 1) < (p - 1)^{p/2}$, strictly beating the Mackey-Jordan-Chen-Farrell-Tropp bound~\cite{MackeyEtAl2014}.
+Finally, for $q = p/(p-1) \in [4/3, 3/2]$, we have $q/p = q - 1$ and $(p - 1)/2 = (2(q - 1))^{-1}$, so \eqref{eq:dual-general} yields $(L_{q,\xi}^{\mathrm{NC}})^q \le (K_{p,\xi}^{\mathrm{NC}})^q \le (2(q - 1))^{-(q - 1)}$.
+\end{proof}
+
+We conclude our theoretical analysis by stating the global picture suggested by Theorems~\ref{thm:real-23}, \ref{thm:complex-24}, \ref{thm:discontinuity}, and \ref{thm:real-34}, together with Buchholz's even-integer theorem.
+This conjecture is clearly separated from the proved results above.
+
+\begin{conjecture}[Global Exact Constants for All $p > 2$]\label{conj:global}
+For every $p > 2$:
+\begin{enumerate}
+\item For real Gaussians (and Rademachers), $\big(C_{p,\xi}^{\mathrm{Herm}}\big)^p = \max\{2,\, \E|g|^p\}$.
+\item For complex Gaussians (and Steinhaus variables), $\big(K_{p,\xi}^{\mathrm{NC}}\big)^p = \max\{1,\, \Gamma(1 + p/2)/2\}$.
+\end{enumerate}
+\end{conjecture}
+
+Theorem~\ref{thm:real-23} proves Conjecture~\ref{conj:global}(1) on $(2, 3]$, Theorem~\ref{thm:real-34} proves it at $p = 4$, and Buchholz~\cite{Buchholz2001,Buchholz2005} proves it at all even integers $p = 2m \ge 4$ for real Gaussians; the interval $(3, p_*^{\R}]$ remains the exact frontier for the constant $2^{1/p}$.
+Theorem~\ref{thm:complex-24} proves Conjecture~\ref{conj:global}(2) completely on $(2, 4]$ and establishes the exact phase-transition threshold $p = 4$.
+
+\section{Formal and Reproducible Verification}\label{sec:verify}
+
+All finite-dimensional algebraic certificates, interval enclosures, exhaustive matrix identities, and universal polynomial inequalities in this paper are independently verified across four layers in the public MIT companion repository:
+\begin{center}
+\url{https://github.com/lluiseriksson/noncommutative-khintchine-exact-constants}
+\end{center}
+
+\subsection{Layer (a): Zero-Float Exact Rational and Certified FLINT/Arb Verifier}
+
+The script \texttt{verify/verify\_zero\_float.py} enforces a self-AST audit \texttt{AST=(0, 0, 0)} (zero floating-point literals, zero \texttt{float()} calls, and zero imports of \texttt{math}, \texttt{numpy}, \texttt{scipy}, or \texttt{mpmath}).
+Every check runs in exact Python \texttt{Fraction}/\texttt{int} arithmetic or 256-bit certified \texttt{flint.arb} ball arithmetic constructed solely from integers.
+Table~\ref{tab:certs} documents every certificate \texttt{C1} through \texttt{C10}, its exact implemented inequality, and its verified margin.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+ID & Exact Mathematical Claim Implemented & Verified Margin / Enclosure \\
+\midrule
+\texttt{C1} & $d = 8$ ($k = 7$) Gaussian arrowhead at $p = 3$: $93^2 > 7 \cdot 35^2$; minimality at $d = 7$ ($k = 6$) & Exact integer margin $74$; $\mathrm{rel}_{k=6} \in [0.996123, 0.996124]$ \\
+\texttt{C2} & $d = 17$ ($k = 16$) Rademacher arrowhead at $p = 3$: $\mathrm{ratio} = 8/5$, $\pi > 25/8$; minimality at $d = 16$ & $\pi - 25/8 > 0.01659$; $r_{15} - \E|g|^3 < -0.00619$ \\
+\texttt{C3} & Exhaustive exact-\texttt{Fraction} arrowhead check ($k = 1, \dots, 8$, all $2^k$ sign vectors): $V = \diag(k, 1, \dots, 1)$, $S^3 = k S$ & $510 / 510$ exact matrix checks passed \\
+\texttt{C4} & Certified IVT sign changes for $p_*^{\R}, q_*^{\R}, q_*^{\C}$ (width $10^{-15}$) and $\log 2 + \psi(3/2) > 0$ & $p_*^{\R} \in [3.384155107148702, \text{+}10^{-15}]$, $q_*^{\R} \in [1.280426381921423, \text{+}10^{-15}]$, $q_*^{\C} \in [1.165395687940325, \text{+}10^{-15}]$ \\
+\texttt{C5} & Finite-$\varepsilon$ $2 \times 2$ Gaussian counterexample at $p = 5/2, \varepsilon = 1/10$ via monotone Riemann sum ($N = 10000$) on $[0, \pi/2]$ & $R_{2\times 2} \in [1.0010639, 1.0012791] > 1.001$ (zero quadrature assumptions) \\
+\texttt{C6} & Exact-\texttt{Fraction} sign check of $\kappa(p) = p(3-p)/(2(p-1))$ on $p \in [21/10, 5]$ & $30 / 30$ rational points verified \\
+\texttt{C7} & Certified \texttt{arb} checks of Lemma~\ref{lem:scalar-dd}(1, 2, 3) divided-difference bounds across all sign configurations & $441$ real + $144$ complex pairs passed \\
+\texttt{C8} & Strict dominance $p - 1 < (p - 1)^{p/2}$ over Mackey-Jordan-Chen-Farrell-Tropp on $(2, 4]$ & $20 / 20$ grid points + exact $p = 3, 4$ \\
+\texttt{C9} & Exact-\texttt{Fraction} $p = 4$ complex Gaussian and Steinhaus fourth-moment trace identities on $2 \times 3$ matrices & $\mathrm{CGauss} = 2544$, $\mathrm{Steinhaus} = 1927$, deficit $= 617 > 0$ \\
+\texttt{C10} & Exact polynomial Laplacian at $p = 4$ matching Lemma~\ref{lem:svd-lap} on $2 \times 3$ matrices & $\Delta\psi_4 = 1576$ exact match \\
+\bottomrule
+\end{tabular}
+\caption{Exact certificates \texttt{C1} through \texttt{C10} implemented in \texttt{verify/verify\_zero\_float.py} (\texttt{AST=(0, 0, 0)}).}
+\label{tab:certs}
+\end{table}
+
+In particular, for Certificate \texttt{C5}, monotonicity of $h_+(\cdot, 1/10)^{5/2}$ (strictly decreasing) and $h_-(\cdot, 1/10)^{5/2}$ (strictly increasing) on $[0, \pi/2]$ is verified at every mesh point $\theta_m = \frac{m\pi}{2N}$ ($N = 10000$), giving the rigorous Riemann enclosure
+\begin{align*}
+\frac{\pi}{2N}\left(\sum_{m=1}^{N} h_+(\theta_m)^{5/2} + \sum_{m=0}^{N-1} h_-(\theta_m)^{5/2}\right)
+&\le \int_0^{\pi/2} \big(h_+(\theta)^{5/2} + h_-(\theta)^{5/2}\big)\,d\theta \\
+&\le \frac{\pi}{2N}\left(\sum_{m=0}^{N-1} h_+(\theta_m)^{5/2} + \sum_{m=1}^{N} h_-(\theta_m)^{5/2}\right),
+\end{align*}
+divided by $\big((101/100)^{5/4} + 10^{-5/2}\big)\frac{\Gamma(7/4)\sqrt{\pi}}{2\Gamma(9/4)}$ in 256-bit \texttt{flint.arb} arithmetic.
+
+\subsection{Layers (b), (c), and (d): 60-Digit \texttt{mpmath}, \texttt{pytest}, and Lean~4.36.0}
+
+\begin{itemize}
+\item \textbf{Layer (b) (\texttt{verify/hp\_check.py}):} Independently verifies all critical exponents to 60 decimal digits:
+\begin{align*}
+p_*^{\R} &= 3.38415510714870279078401186283\dots, \\
+q_*^{\R} &= 1.28042638192142341694183867718\dots, \\
+q_*^{\C} &= 1.16539568794032505181335856876\dots,
+\end{align*}
+confirms $R_{2\times 2}(5/2, 1/10) = 1.00117146746384448584\dots$ via adaptive quadrature inside \texttt{C5}'s certified interval, checks the $2 \times 2$ curvature asymptotics across six exponents, and outputs \texttt{HP\_ALL\_PASS}.
+\item \textbf{Layer (c) (\texttt{tests/test\_suite.py}):} Executes $16$ tests under \texttt{pytest -W error}, including adversarial negative controls confirming AST float detection, divided-difference failure above $p = 3$ (real) and $p = 4$ (complex), complex scalar failure above $p = 4$, arrowhead minimality at $d = 7$ and $d = 16$, $2 \times 2$ curvature sign reversal across $p = 3$, and dual scalar failure below $q_*^{\R}$ and $q_*^{\C}$.
+\item \textbf{Layer (d) (\texttt{lean/}):} Pure \texttt{Init}-only Lean~4.36.0 library built with \texttt{warningAsError = true}, zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}, and zero \texttt{Classical.choice}. All $18$ audited theorems in \texttt{AuditAxioms.lean} use only axioms in $\{\texttt{propext}, \texttt{Quot.sound}\}$. They formalize the integer certificates ($93^2 = 7\cdot 35^2 + 74$, the universal $d = 17$ Rademacher implication, and Theorem~\ref{thm:real-34} dominance in \texttt{Certificates.lean}), the universal integer divided-difference bounds at $p = 3$ and $p = 4$ via the identity $6(x^2+y^2)(x-y)^2 - (4x^3-4y^3)(x-y) = 2(x-y)^4$ and the $2 \times 2$ curvature sign reversals (\texttt{DividedDifferences.lean}), and the all-dimension operator identity $S(v)^3 = \|v\|_2^2 S(v)$ with deterministic Rademacher traces $\Tr(S(\varepsilon)^2) = 2k$ and $\Tr(S(\varepsilon)^4) = 2k^2$ by structural induction (\texttt{Arrowhead.lean}).
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{Bhatia1997}
+R.~Bhatia,
+\emph{Matrix Analysis},
+Graduate Texts in Mathematics, vol.~169, Springer, New York, 1997.
+
+\bibitem{Buchholz2001}
+A.~Buchholz,
+Operator Khintchine inequality in non-commutative probability,
+\emph{Math.\ Ann.} \textbf{319} (2001), 1 to 16.
+
+\bibitem{Buchholz2005}
+A.~Buchholz,
+Optimal constants in Khintchine type inequalities for fermions, Rademachers and $q$-Gaussian operators,
+\emph{Bull.\ Pol.\ Acad.\ Sci.\ Math.} \textbf{53} (2005), 315 to 321.
+
+\bibitem{ChenGittensTropp2012}
+R.~Y.~Chen, A.~Gittens, and J.~A.~Tropp,
+The masked sample covariance estimator: an analysis using matrix concentration inequalities,
+\emph{Inf.\ Inference} \textbf{1} (2012), 2 to 20.
+
+\bibitem{DaleckiiKrein1956}
+Yu.~L.~Daleckii and S.~G.~Krein,
+Integration and differentiation of functions of Hermitian operators and applications to the theory of perturbations,
+\emph{Voronezh.\ Gos.\ Univ.\ Trudy Sem.\ Funkcional.\ Anal.} \textbf{1} (1956), 81 to 105.
+
+\bibitem{Haagerup1981}
+U.~Haagerup,
+The best constants in the Khintchine inequality,
+\emph{Studia Math.} \textbf{70} (1981), 231 to 283.
+
+\bibitem{HaagerupMusat2007}
+U.~Haagerup and M.~Musat,
+On the best constants in noncommutative Khintchine-type inequalities,
+\emph{J.\ Funct.\ Anal.} \textbf{250} (2007), 588 to 624.
+
+\bibitem{Konig2014}
+H.~K\"onig,
+On the best constants in the Khintchine inequality for Steinhaus variables,
+\emph{Israel J.\ Math.} \textbf{203} (2014), 23 to 57.
+
+\bibitem{LustPiquard1986}
+F.~Lust-Piquard,
+In\'egalit\'es de Khintchine dans $C_p$ ($1 < p < \infty$),
+\emph{C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ I Math.} \textbf{303} (1986), 289 to 292.
+
+\bibitem{LustPiquardPisier1991}
+F.~Lust-Piquard and G.~Pisier,
+Non commutative Khintchine and Paley inequalities,
+\emph{Ark.\ Mat.} \textbf{29} (1991), 241 to 260.
+
+\bibitem{MackeyEtAl2014}
+L.~Mackey, M.~I.~Jordan, R.~Y.~Chen, B.~Farrell, and J.~A.~Tropp,
+Matrix concentration inequalities via the method of exchangeable pairs,
+\emph{Ann.\ Probab.} \textbf{42} (2014), 906 to 945.
+
+\bibitem{NazarovPodkorytov2000}
+F.~Nazarov and A.~Podkorytov,
+Ball, Haagerup, and distribution functions,
+in \emph{Complex Analysis, Operators, and Related Topics}, Oper.\ Theory Adv.\ Appl., vol.~113, Birkh\"auser, Basel, 2000, 247 to 267.
+
+\bibitem{Pisier1998}
+G.~Pisier,
+\emph{Non-Commutative Vector Valued $L_p$-Spaces and Completely $p$-Summing Maps},
+Ast\'erisque \textbf{247}, Soc.\ Math.\ France, Paris, 1998.
+
+\bibitem{PisierRicard2017}
+G.~Pisier and \'E.~Ricard,
+The non-commutative Khintchine inequalities for $0 < p < 1$,
+\emph{J.\ Inst.\ Math.\ Jussieu} \textbf{16} (2017), 1173 to 1181.
+
+\bibitem{PisierXu2003}
+G.~Pisier and Q.~Xu,
+Non-commutative $L_p$-spaces,
+in \emph{Handbook of the Geometry of Banach Spaces}, vol.~2, North-Holland, Amsterdam, 2003, 1459 to 1517.
+
+\bibitem{Sawa1985}
+J.~Sawa,
+The best constant in the Khintchine inequality for complex Steinhaus variables, the case $p = 1$,
+\emph{Studia Math.} \textbf{81} (1985), 107 to 126.
+
+\bibitem{Szarek1976}
+S.~J.~Szarek,
+On the best constants in the Khinchin inequality,
+\emph{Studia Math.} \textbf{58} (1976), 197 to 208.
+
+\bibitem{Tropp2015}
+J.~A.~Tropp,
+An introduction to matrix concentration inequalities,
+\emph{Found.\ Trends Mach.\ Learn.} \textbf{8} (2015), 1 to 230.
+
+\end{thebibliography}
+
+\end{document}

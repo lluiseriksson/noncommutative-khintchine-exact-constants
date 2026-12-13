@@ -1,0 +1,20 @@
+import NoncommKhintchine
+
+#print axioms NoncommKhintchine.gaussian_arrowhead_d8_margin
+#print axioms NoncommKhintchine.gaussian_arrowhead_d8_cert
+#print axioms NoncommKhintchine.rademacher_arrowhead_d17_implies_beats_buchholz
+#print axioms NoncommKhintchine.mjcf_tropp_dominance_p3
+#print axioms NoncommKhintchine.mjcf_tropp_dominance_p4
+#print axioms NoncommKhintchine.mjcf_tropp_dominance_nat
+#print axioms NoncommKhintchine.real_divdiff_p3_universal
+#print axioms NoncommKhintchine.real_divdiff_p4_sos_identity
+#print axioms NoncommKhintchine.real_divdiff_p4_universal
+#print axioms NoncommKhintchine.complex_divdiff_p4_exact
+#print axioms NoncommKhintchine.complex_divdiff_p6_fails
+#print axioms NoncommKhintchine.curvature_2x2_positive
+#print axioms NoncommKhintchine.curvature_2x2_zero_at_3
+#print axioms NoncommKhintchine.curvature_2x2_negative
+#print axioms NoncommKhintchine.arrowhead_S3_operator_identity
+#print axioms NoncommKhintchine.arrowhead_signvec_norm_sq
+#print axioms NoncommKhintchine.arrowhead_rademacher_traces
+#print axioms NoncommKhintchine.arrowhead_V_traces_and_gap
